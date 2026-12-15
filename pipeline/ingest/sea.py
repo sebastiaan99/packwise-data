@@ -19,6 +19,7 @@ from ..geo import km
 API = "https://marine-api.open-meteo.com/v1/marine"
 FIRST_YEAR = 2022
 COASTAL_KM = 30
+STOP_SECONDS = 180  # stop this long before the run's deadline
 PER_RUN = 120
 PAUSE_SECONDS = 2
 
@@ -48,6 +49,9 @@ def build(ctx: Context, current: Current, previous: list[dict] | None) -> Built:
     todo = [d for d in destinations if kept.get(d["id"], {}).get("baselineYears") != years][:PER_RUN]
     notes = []
     for destination in todo:
+        if ctx.time_left() < STOP_SECONDS:
+            notes.append("Stopped in time for the run's time budget; the rest follows in the next runs.")
+            break
         query = urllib.parse.urlencode({"latitude": destination["lat"], "longitude": destination["lon"], "hourly": "sea_surface_temperature",
                                         "start_date": f"{FIRST_YEAR}-01-01", "end_date": f"{ctx.today.year - 1}-12-31",
                                         "cell_selection": "sea", "timezone": "GMT"})

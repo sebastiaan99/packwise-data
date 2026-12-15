@@ -52,6 +52,11 @@ class Context:
     raw: Path = RAW
     # Waits between calls to the same API. Tests pass a function that does nothing.
     pause: Callable[[float], None] = time.sleep
+    # time.monotonic() moment by which the run must be done; datasets built a part per run stop in time.
+    deadline: float | None = None
+
+    def time_left(self) -> float:
+        return float("inf") if self.deadline is None else self.deadline - time.monotonic()
 
     def json(self, url: str):
         return json.loads(self.fetch(url))

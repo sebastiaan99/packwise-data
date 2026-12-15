@@ -39,10 +39,11 @@ def registry() -> dict[str, Dataset]:
         Dataset("tolls", "id", "CC-BY-4.0", ("autovig-vignettes",), "monthly", autovig_vignettes.build, needs=("fx",)),
         Dataset("trainsNight", "id", "ODbL-1.0", ("night-trains",), "weekly", night_trains.build),
         Dataset("destinations", "id", "CC-BY-4.0", ("geonames-cities15000",), "quarterly", destinations.build, needs=("countries", "airports", "stations")),
-        Dataset("climate", "id", "CC-BY-4.0", ("open-meteo-archive",), "yearly", climate.build, needs=("destinations",), incomplete=climate.incomplete),
-        Dataset("sea", "id", "CC-BY-4.0", ("open-meteo-marine",), "yearly", sea.build, needs=("destinations",), incomplete=sea.incomplete),
         Dataset("routes", "id", "CC-BY-SA-4.0", ("wikipedia-airport-destinations", "wikidata"), "weekly", routes.build, needs=("airports", "airlines")),
         Dataset("evCharging", "country", "CC-BY-4.0 (Eurostat); NDW data CC0-1.0", ("nap-charging-nl", "eurostat-electricity"), "weekly", ev_charging.build, needs=("countries", "fx")),
+        # Built a part per run within the time budget, so they go last.
+        Dataset("climate", "id", "CC-BY-4.0", ("open-meteo-archive",), "yearly", climate.build, needs=("destinations",), incomplete=climate.incomplete),
+        Dataset("sea", "id", "CC-BY-4.0", ("open-meteo-marine",), "yearly", sea.build, needs=("destinations",), incomplete=sea.incomplete),
     ]}
 
 

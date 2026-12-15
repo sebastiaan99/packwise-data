@@ -24,6 +24,7 @@ def main() -> int:
     go.add_argument("--only", default="", help="comma-separated datasets")
     go.add_argument("--live", default=BASE_URL, help="the published site (URL or folder)")
     go.add_argument("--site", default=str(SITE))
+    go.add_argument("--budget-minutes", type=float, default=45, help="climate and sea stop in time to finish within this")
     commands.add_parser("licenses", help="write LICENSES.md")
     keys = commands.add_parser("keys", help="signing keys")
     keys.add_argument("action", choices=["generate"])
@@ -54,7 +55,9 @@ def main() -> int:
         Path("LICENSES.md").write_text(licenses_markdown(), encoding="utf-8")
         return 0
     only = {name.strip() for name in args.only.split(",") if name.strip()} or None
-    release, outcomes = run(Context(), live_site(args.live), Path(args.site), now_utc(), force=args.force, only=only)
+    import time
+    context = Context(deadline=time.monotonic() + args.budget_minutes * 60)
+    release, outcomes = run(context, live_site(args.live), Path(args.site), now_utc(), force=args.force, only=only)
     report = report_markdown(release, outcomes)
     print(report)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):

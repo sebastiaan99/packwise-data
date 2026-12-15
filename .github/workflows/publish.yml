@@ -33,7 +33,7 @@ jobs:
     # The signing key (PW_SIGNING_KEY) is a secret of this environment only.
     environment: production
     # Climate and sea temperatures wait between calls to stay within Open-Meteo's free limits.
-    timeout-minutes: 60
+    timeout-minutes: 75
     outputs:
       failed: ${{ steps.run.outputs.failed }}
       changed: ${{ steps.run.outputs.changed }}

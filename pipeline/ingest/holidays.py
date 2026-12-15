@@ -1,7 +1,7 @@
 """Public holidays per country, and Flemish school holidays.
 
 OpenHolidays (ODbL 1.0) for the ~36 countries it covers, with regions; Nager.Date (MIT) for the other countries.
-Covers last year to two years ahead.
+Covers this year and next; OpenHolidays rows from last year on are kept too.
 """
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def build(ctx: Context, current: Current, previous) -> Built:
     for code in available:
         if code in done:
             continue
-        for y in range(year - 1, year + 3):
+        for y in (year, year + 1):
             try:
                 records += parse_nager(ctx.json(f"{NAGER}PublicHolidays/{y}/{code}"))
             except urllib.error.HTTPError as error:

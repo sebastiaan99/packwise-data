@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 import traceback
 import urllib.error
 from datetime import datetime
@@ -66,6 +67,8 @@ def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False
             continue
         outcome = Outcome(name, checked=True)
         outcomes[name] = outcome
+        started = time.monotonic()
+        print(f"{name}: reading", flush=True)
         try:
             result = dataset.build(ctx, current, previous)
             records, meta = result.records, result.meta
@@ -83,6 +86,11 @@ def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False
         except Exception as error:  # one broken source must not stop the others
             outcome.error = f"{type(error).__name__}: {error}"
             traceback.print_exc()
+        finally:
+            took = time.monotonic() - started
+            print(f"{name}: {'failed' if outcome.error else 'ok'} in {took:.0f} s", flush=True)
+            if took > 120:
+                outcome.notes.append(f"took {took / 60:.1f} minutes")
     release = assemble(outcomes, live, site, now)
     write_report(release, outcomes)
     return release, outcomes

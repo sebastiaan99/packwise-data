@@ -20,6 +20,7 @@ API = "https://archive-api.open-meteo.com/v1/archive"
 DAILY = ["temperature_2m_max", "temperature_2m_min", "apparent_temperature_max", "precipitation_sum", "sunshine_duration",
          "relative_humidity_2m_mean", "wind_speed_10m_max"]
 TARGET_POPULATION = 1_000_000
+STOP_SECONDS = 180  # stop this long before the run's deadline
 PER_RUN = 18
 PAUSE_SECONDS = 25  # stays under Open-Meteo's 600 weighted calls a minute
 
@@ -76,6 +77,9 @@ def build(ctx: Context, current: Current, previous: list[dict] | None) -> Built:
     todo = [d for d in wanted if kept.get(d["id"], {}).get("baselineYears") != period][:PER_RUN]
     notes = []
     for n, destination in enumerate(todo):
+        if ctx.time_left() < STOP_SECONDS:
+            notes.append("Stopped in time for the run's time budget; the rest follows in the next runs.")
+            break
         query = urllib.parse.urlencode({"latitude": destination["lat"], "longitude": destination["lon"], "start_date": f"{first}-01-01",
                                         "end_date": f"{last}-12-31", "daily": ",".join(DAILY), "timezone": "auto"})
         try:
