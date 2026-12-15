@@ -43,10 +43,14 @@ def clean(text: str) -> str:
     return text
 
 
+# Wikipedia uses both {{Airport-dest-list}} and {{Airport destination list}}.
+DEST_LIST = r"Airport[-_ ]dest(?:ination)?[-_ ]list"
+
+
 def template_body(text: str, name: str) -> list[str]:
-    """The inside of every {{name …}} in text, with nested templates kept intact."""
+    """The inside of every {{name …}} in text (name is a regular expression), with nested templates kept intact."""
     bodies = []
-    for match in re.finditer(r"\{\{\s*" + re.escape(name), text, re.I):
+    for match in re.finditer(r"\{\{\s*" + name, text, re.I):
         depth, i = 0, match.start()
         while i < len(text) - 1:
             pair = text[i:i + 2]
@@ -90,7 +94,7 @@ def rows(section: str) -> list[tuple[str, str]]:
     """(airline cell, destinations cell) pairs from {{Airport-dest-list}} or from a wikitable."""
     text = clean(re.split(r"\n===\s*Cargo", section, maxsplit=1, flags=re.I)[0])
     found = []
-    for body in template_body(text, "Airport-dest-list"):
+    for body in template_body(text, DEST_LIST):
         params = split_params(body)
         named = [p for p in params if re.match(r"\s*[\w-]+\s*=", p) and "[[" not in p.split("=", 1)[0]]
         positional = [p for p in params if p not in named]

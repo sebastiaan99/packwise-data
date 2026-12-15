@@ -8,7 +8,7 @@ from __future__ import annotations
 import io
 import re
 import urllib.parse
-from datetime import date
+from datetime import date, datetime
 
 from openpyxl import load_workbook
 
@@ -76,10 +76,21 @@ def parse(data: bytes) -> list[dict]:
                     "lpgPerLitre": r.get("lpgPerLitre")} for r in records.values()), key=lambda r: r["country"])
 
 
+def sheet_date(data: bytes) -> str | None:
+    """The bulletin's own date, in a cell near the top. The file name can be older than the prices inside."""
+    sheet = load_workbook(io.BytesIO(data), read_only=True, data_only=True).worksheets[0]
+    for row in sheet.iter_rows(max_row=6, values_only=True):
+        for cell in row:
+            if isinstance(cell, datetime):
+                return cell.date().isoformat()
+    return None
+
+
 def build(ctx: Context, current: Current, previous) -> Built:
     link = find_link(ctx.fetch(PAGE).decode("utf-8", "replace"))
-    records = parse(ctx.fetch(link))
-    day = as_of(link) or ctx.today.isoformat()
+    data = ctx.fetch(link)
+    records = parse(data)
+    day = sheet_date(data) or as_of(link) or ctx.today.isoformat()
     notes = []
     if (ctx.today - date.fromisoformat(day)).days > 45:
         notes.append(f"The latest bulletin on the page is from {day}; the Commission has not published a newer one.")

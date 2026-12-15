@@ -76,6 +76,7 @@ def bulletin() -> bytes:
     book = Workbook()
     sheet = book.active
     sheet.append(["Prix pétroliers / Oil prices", None, None, None])
+    sheet.append([__import__("datetime").datetime(2026, 12, 7), "1000 l", "1000 l", "1000 l"])
     sheet.append([None, "Euro-super 95 (I)", "Gas oil automobile / Automotive gas oil (I)", "GPL pour moteur / LPG motor fuel"])
     names = ["Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece",
              "Hungary", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Poland", "Portugal", "Romania",
@@ -92,7 +93,7 @@ def test_the_oil_bulletin_in_euros_per_litre():
     belgium = next(r for r in records if r["country"] == "BE")
     assert len(records) == 27 and belgium == {"country": "BE", "euro95PerLitre": 1.651, "dieselPerLitre": 1.591, "lpgPerLitre": 0.79}
     assert next(r for r in records if r["country"] == "MT")["lpgPerLitre"] is None
-    assert check("fuel", records, asOf="2026-12-08") == []
+    assert check("fuel", records, asOf="2026-12-08") == [] and eu_oil_bulletin.sheet_date(bulletin()) == "2026-12-07"
     html = '<a href="/document/download/abc_en?filename=Weekly%20Oil%20Bulletin%20Weekly%20prices%20with%20Taxes%20-%202026-12-08.xlsx" class="x" data-untranslated-label="Prices with taxes latest prices (xlsx)">'
     link = eu_oil_bulletin.find_link(html)
     assert link.startswith("https://energy.ec.europa.eu/document/download/abc_en") and eu_oil_bulletin.as_of(link) == "2026-12-08"
@@ -254,6 +255,11 @@ def test_routes_read_from_the_destinations_template():
     brussels = routes.destinations(pairs[1][1])
     assert brussels[0]["startsOn"] == "2027-06-15" and brussels[1]["endsOn"] == "2027-03-26"
     assert brussels[2]["seasonal"] and brussels[2]["charter"]
+
+
+def test_both_names_of_the_destinations_template():
+    other = SECTION.replace("{{Airport-dest-list", "{{Airport destination list ", 1)
+    assert len(routes.rows(other)) == 2
 
 
 def test_routes_from_a_wikitable_too():
