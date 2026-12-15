@@ -1,0 +1,339 @@
+# PackWise data source registry
+# Every published value must trace back to a source in this file.
+# trust: 1 = official (airline, airport, government, operator), 2 = open dataset / established data provider,
+#        3 = reputable news (leads only), 4 = blogs/forums/travel sites (leads only, never published alone)
+# method: script = deterministic ingest script, agent = AI agent reads pages and proposes changes, link = never stored, only linked
+# verified: date the source was last confirmed to exist and match this description (2026-12-15 = checked during research)
+
+version: 1
+
+sources:
+
+  # ---------- Geography ----------
+  - id: ourairports
+    dataset: airports
+    url: https://github.com/davidmegginson/ourairports-data
+    files: [airports.csv, countries.csv, regions.csv]
+    license: Public Domain
+    trust: 2
+    method: script
+    cadence: weekly
+    notes: Updated nightly upstream (last commit seen 2026-12-14). Keep large/medium airports with IATA code and scheduled service.
+    verified: 2026-12-15
+
+  - id: trainline-stations
+    dataset: stations
+    url: https://github.com/trainline-eu/stations
+    files: [stations.csv]
+    license: ODbL-1.0
+    trust: 2
+    method: script
+    cadence: weekly
+    notes: ~30k European stations/cities with UIC codes and time zones. Semicolon-separated. Last commit seen 2026-12-10.
+    verified: 2026-12-15
+
+  - id: geonames-cities15000
+    dataset: destinations (base list), timezones
+    url: https://download.geonames.org/export/dump/cities15000.zip
+    license: CC-BY-4.0
+    trust: 2
+    method: script
+    cadence: quarterly
+    notes: Cities > 15,000 inhabitants or capitals, with IANA time zone. Base candidates for the destination list.
+
+  - id: mledoze-countries
+    dataset: countries
+    url: https://github.com/mledoze/countries
+    files: [countries.json]
+    license: ODbL-1.0
+    trust: 2
+    method: script
+    cadence: monthly
+    notes: Names, ISO codes, currencies, languages, calling codes, region. Last commit seen 2026-12-14.
+    verified: 2026-12-15
+
+  - id: wikidata
+    dataset: countries (enrichment), airlines, destinations (enrichment)
+    url: https://query.wikidata.org/sparql
+    license: CC0-1.0
+    trust: 2
+    method: script
+    cadence: monthly
+    notes: >
+      SPARQL for country plug types, mains voltage/frequency, driving side, emergency numbers;
+      airlines with IATA designator and dissolution date; UNESCO sites and coastline flags for destinations.
+      Look up the exact property IDs at build time and pin them in the script. Send a descriptive User-Agent.
+
+  # ---------- Entry rules ----------
+  - id: passport-index
+    dataset: visa
+    url: https://github.com/imorte/passport-index-data
+    files: [passport-index.json]
+    license: MIT
+    trust: 2
+    method: script
+    cadence: monthly
+    notes: Successor of the archived ilyankou dataset. Last commit seen 2026-12-06. Belgian passport extract = visa_BE.json.
+    verified: 2026-12-15
+
+  - id: be-foreign-affairs
+    dataset: visa (confirmation), travel advice (link)
+    url: https://diplomatie.belgium.be/nl/reisadviezen
+    license: Official government information (link + short facts only)
+    trust: 1
+    method: agent
+    cadence: monthly
+    notes: Used to confirm visa changes before they are published, and as the travel-advice deep link per country. Never copy text.
+
+  # ---------- Weather / climate ----------
+  - id: open-meteo-archive
+    dataset: climate
+    url: https://archive-api.open-meteo.com/v1/archive
+    license: CC-BY-4.0 (data); free API for non-commercial use only
+    trust: 2
+    method: script
+    cadence: yearly
+    notes: ERA5 daily data per destination for the last 10 full years -> monthly normals. PackWise is personal use; if it becomes commercial, switch to a paid plan or the AWS open-data copy.
+
+  - id: open-meteo-marine
+    dataset: sea-temperature
+    url: https://marine-api.open-meteo.com/v1/marine
+    license: CC-BY-4.0 (data); free API for non-commercial use only
+    trust: 2
+    method: script
+    cadence: yearly
+    notes: sea_surface_temperature; historical data from 2022 only, so monthly means use a short baseline (flag baselineYears in output).
+
+  - id: weatherkit
+    dataset: none in the pipeline (in-app only)
+    license: Apple WeatherKit terms
+    trust: 1
+    method: link
+    notes: Used only inside the app (forecasts, monthly statistics for top results). NEVER copied into the public data repository.
+
+  # ---------- Money ----------
+  - id: frankfurter-ecb
+    dataset: fx
+    url: https://api.frankfurter.dev/v2/rates?providers=ECB
+    license: MIT (software); ECB reference rates
+    trust: 2
+    method: script
+    cadence: daily
+    notes: No key. Reference rates, published once per working day.
+
+  - id: eurostat-ppp
+    dataset: price-levels
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1
+    license: Eurostat re-use policy (CC-BY-4.0 compatible, attribution)
+    trust: 1
+    method: script
+    cadence: yearly
+    notes: PLI_EU27_2020 for household consumption and for the restaurants & accommodation category (look up the COICOP 2018 category code). ~37 European countries.
+
+  - id: worldbank-pli
+    dataset: price-levels
+    url: https://api.worldbank.org/v2/country/all/indicator/PA.NUS.PRVT.PLI?format=json
+    license: CC-BY-4.0
+    trust: 1
+    method: script
+    cadence: yearly
+    notes: Price level index (household consumption) for all other countries. Normalise everything to Belgium = 100.
+
+  - id: eu-oil-bulletin
+    dataset: fuel
+    url: https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en
+    license: European Commission re-use policy (attribution)
+    trust: 1
+    method: script
+    cadence: weekly
+    notes: 'Use the "Prices with taxes – latest prices (xlsx)" file. EU27 only; Euro-super 95, diesel, LPG. Non-EU countries: agent, trust 1 sources.'
+
+  - id: autovig-vignettes
+    dataset: tolls (vignettes)
+    url: https://autovig.eu/data/v1/index.json
+    license: CC-BY-4.0
+    trust: 2
+    method: script
+    cadence: monthly
+    notes: Static JSON of official vignette prices per country (verify the exact path on first run). Built from official authorities.
+
+  - id: toll-operators
+    dataset: tolls (distance-based)
+    url: various (e.g. French, Italian, Portuguese, Spanish motorway operators)
+    license: Official information (facts only)
+    trust: 1
+    method: agent
+    cadence: yearly
+    notes: Average € per km for passenger cars per country + named tunnels/bridges (Mont Blanc, Fréjus, Øresund…).
+
+  # ---------- EV charging ----------
+  - id: nap-charging-nl
+    dataset: evCharging
+    url: https://opendata.ndw.nu
+    license: check on first run (AFIR data must be free of charge)
+    trust: 1
+    method: script
+    cadence: weekly
+    notes: Dutch National Access Point. Charging point locations + tariffs in OCPI 2.2.1 (ad-hoc prices). Compute AC and DC median €/kWh, per-minute and session fees.
+
+  - id: nap-charging-fr
+    dataset: evCharging
+    url: https://transport.data.gouv.fr (IRVE consolidated file / QualiCharge)
+    license: Licence Ouverte (Etalab) — verify per dataset
+    trust: 1
+    method: script
+    cadence: weekly
+    notes: French National Access Point. Use the tariff fields where present; compute AC/DC medians.
+
+  - id: nap-charging-de
+    dataset: evCharging
+    url: https://mobilithek.info
+    license: per offer (free registration may be needed)
+    trust: 1
+    method: script
+    cadence: monthly
+    notes: German National Access Point (AFIR data). Skip if the offer requires a contract; fall back to eleport-report.
+
+  - id: nap-charging-be
+    dataset: evCharging
+    url: https://www.transportdata.be
+    license: per dataset
+    trust: 1
+    method: script
+    cadence: monthly
+    notes: Belgian National Access Point; catalogue that points to operator APIs. Use where an open tariff feed is listed.
+
+  - id: eleport-report
+    dataset: evCharging (DC medians per country, Tesla Supercharger reference prices)
+    url: https://eleport.com/price-report/
+    license: none stated — use facts only (country medians), never copy text or tables
+    trust: 2
+    method: agent
+    cadence: monthly
+    notes: Fast-charging price report covering 29 European countries, updated a few times a year. Fallback for countries without a usable NAP feed, and reference for Tesla Supercharger prices per country.
+
+  - id: tesla-supercharger
+    dataset: evCharging (Tesla)
+    url: Tesla app / tesla.com support pages
+    license: Official information (facts only)
+    trust: 1
+    method: agent
+    cadence: monthly
+    notes: Typical Supercharger €/kWh per country (peak/off-peak, owner price). Personal charging history stays inside the app and is NEVER written to this public repository.
+
+  - id: eurostat-electricity
+    dataset: evCharging (home/destination baseline)
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204
+    license: Eurostat re-use policy (attribution)
+    trust: 1
+    method: script
+    cadence: half-yearly
+    notes: Household electricity price incl. taxes, band DC (2,500–5,000 kWh). Baseline for slow destination charging (hotel/holiday home) when it is billed at cost.
+
+  - id: open-charge-map
+    dataset: none in the pipeline (in-app, optional)
+    url: https://api.openchargemap.io/v3/poi
+    license: open data part CC-BY-SA-4.0 (select open data only)
+    trust: 2
+    method: link
+    notes: Free API key. Optional in-app lookup of chargers near a destination; MapKit's EV-charger points of interest are the default.
+
+  # ---------- Holidays ----------
+  - id: openholidays-data
+    dataset: holidays
+    url: https://github.com/openpotato/openholidaysapi.data
+    files: [src/<cc>/holidays/holidays.public.csv, src/be/holidays/holidays.school.nl.csv]
+    license: ODbL-1.0
+    trust: 2
+    method: script
+    cadence: quarterly
+    notes: Public + school holidays for ~36 countries. Flemish school holidays present through 2027-28.
+    verified: 2026-12-15
+
+  - id: nager-date
+    dataset: holidays
+    url: https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}
+    license: MIT
+    trust: 2
+    method: script
+    cadence: yearly
+    notes: Public holidays for countries not covered by OpenHolidays.
+
+  # ---------- Transport ----------
+  - id: wikidata-airlines
+    dataset: airlines
+    see: wikidata
+    notes: Current airlines (no dissolution date) with IATA code, ICAO, country, alliance. Replaces the stale OpenFlights airline list.
+
+  - id: openflights
+    dataset: airlines (fallback only)
+    url: https://github.com/jpatokal/openflights
+    license: ODbL-1.0
+    trust: 3
+    method: script
+    cadence: quarterly
+    notes: Use only to fill names for codes missing in Wikidata. Its route data stopped updating in June 2014 — never use routes.dat.
+
+  - id: wikipedia-airport-destinations
+    dataset: routes
+    url: https://en.wikipedia.org/w/api.php (parse the "Airlines and destinations" table of each departure airport article)
+    license: CC-BY-SA-4.0
+    trust: 2
+    method: script + agent confirmation
+    cadence: weekly
+    notes: >
+      Departure airports: BRU, CRL, ANR, LGG, OST, AMS, EIN, RTM, LIL, CDG, ORY, BVA, DUS, CGN, LUX, JNB, CPT.
+      Keeps airline, destination, seasonal flag, "begins"/"ends" dates. New or removed routes are confirmed by the agent on the airport or airline site before publishing.
+
+  - id: airport-websites
+    dataset: routes (confirmation)
+    url: e.g. https://www.brusselsairport.be, https://www.brussels-charleroi-airport.com
+    license: Official information (facts only)
+    trust: 1
+    method: agent
+    cadence: monthly
+
+  - id: airline-baggage-pages
+    dataset: baggage
+    url: official baggage pages of each airline in baggagePresets (Brussels Airlines, TUI fly, Ryanair, easyJet, Transavia, Vueling, Wizz Air, KLM, Air France, Lufthansa, SWISS, Austrian, Emirates, Qatar Airways, Turkish Airlines, Ethiopian, Airlink, FlySafair, EgyptAir)
+    license: Official information (facts only)
+    trust: 1
+    method: agent
+    cadence: monthly
+
+  - id: night-trains
+    dataset: trains (night)
+    url: https://github.com/Back-on-Track-eu/night-train-data
+    files: [data/latest/routes.json, data/latest/trips.json, data/latest/stops.json, data/latest/view_ontd_list.json]
+    license: ODbL-1.0 (database) / DbCL (contents)
+    trust: 2
+    method: script
+    cadence: weekly
+    notes: Updated daily from the Back-on-Track sheet (last commit seen 2026-12-12). The night-train MAP is CC-BY-NC — do not use the map, only the data.
+    verified: 2026-12-15
+
+  - id: rail-operators
+    dataset: trains (day)
+    url: Eurostar, SNCB/NMBS, SNCF, DB, NS international timetables
+    license: Official information (facts only)
+    trust: 1
+    method: agent
+    cadence: quarterly
+    notes: Direct day trains from Brussels-Midi (and Antwerp, Liège) with typical duration and frequency. Optionally DB long-distance GTFS (CC-BY-4.0) via script.
+
+  # ---------- Destination content ----------
+  - id: curated-destinations
+    dataset: destinations
+    url: this repository (data/curated/destinations.yaml)
+    license: Own work (CC-BY-4.0)
+    trust: 1
+    method: agent
+    cadence: on change
+    notes: Tags, best/worst months, sea yes/no, nearest airports/stations, transport hints. Agent may propose additions; base coordinates from GeoNames.
+
+  # ---------- Leads (never published directly) ----------
+  - id: web-search-leads
+    dataset: any
+    trust: 3-4
+    method: agent
+    notes: Open web search is used only to discover leads (new routes, rule changes, moved pages). A lead is published only after a trust 1-2 source confirms it.

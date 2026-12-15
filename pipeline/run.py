@@ -1,0 +1,98 @@
+"""One run: ingest what is due, build, validate, diff, and write site/."""
+from __future__ import annotations
+
+import json
+import traceback
+import urllib.error
+from datetime import datetime
+from pathlib import Path
+
+from .core import BASE_URL, BUILD, CADENCE_DAYS, Context, download, iso, sources
+from .datasets import DATASETS
+from .diff import changes
+from .publish import Live, Outcome, Release, assemble, read_json
+from .validate import problems
+
+
+def live_site(base: str = BASE_URL, fetch=download) -> Live:
+    """The published site over HTTP, or a local folder (tests, dry runs). Missing files are None."""
+    if not base.startswith("http"):
+        root = Path(base)
+        return lambda path: (root / path).read_bytes() if (root / path).is_file() else None
+
+    def get(path: str) -> bytes | None:
+        try:
+            return fetch(base + path)
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+            raise
+    return get
+
+
+def is_due(checked_at: str | None, cadence: str, now: datetime) -> bool:
+    if not checked_at:
+        return True
+    age = (now - datetime.fromisoformat(checked_at.replace("Z", "+00:00"))).total_seconds()
+    # A few hours of slack, so a daily schedule doesn't skip a day when a run starts a bit earlier.
+    return age >= CADENCE_DAYS.get(cadence, 7) * 86400 - 6 * 3600
+
+
+def envelope(name: str, records: list[dict], meta: dict, now: datetime, today: str) -> dict:
+    dataset = DATASETS[name]
+    extra = {"asOf": meta["asOf"]} if "asOf" in meta else {}
+    return {"dataset": name, "schemaVersion": dataset.schema_version, "version": 1, "builtAt": iso(now),
+            "sources": [dataset.source_id], "license": dataset.license,
+            "sourceDates": {dataset.source_id: meta.get("sourceDate") or meta.get("asOf") or today}, **extra, "records": records}
+
+
+def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False, only: set[str] | None = None, strict: bool = True) -> tuple[Release, dict[str, Outcome]]:
+    manifest = read_json(live, "v1/manifest.json") or {}
+    state = read_json(live, "v1/state.json") or {}
+    registry = sources()
+    current: dict[str, list[dict] | None] = {}
+    outcomes: dict[str, Outcome] = {}
+    for name, dataset in DATASETS.items():
+        entry = manifest.get("datasets", {}).get(name)
+        published = read_json(live, f"v1/{entry['path']}") if entry else None
+        previous = published["records"] if published else None
+        current[name] = previous
+        cadence = registry.get(dataset.source_id, {}).get("cadence", "weekly")
+        due = force or entry is None or is_due(state.get(name, {}).get("checkedAt"), cadence, now)
+        if (only and name not in only) or not due:
+            outcomes[name] = Outcome(name)
+            continue
+        outcome = Outcome(name, checked=True)
+        outcomes[name] = outcome
+        try:
+            raw = dataset.module.fetch(ctx)
+            records = dataset.module.parse(raw, **dataset.inputs(current))
+            meta = dataset.module.meta(raw) if hasattr(dataset.module, "meta") else {}
+            built = envelope(name, records, meta, now, ctx.today.isoformat())
+            found = problems(built, previous, current, strict=strict)
+            if found:
+                outcome.error = "; ".join(found)
+                continue
+            outcome.envelope = built
+            outcome.changes = changes(name, previous, records)
+            current[name] = records
+        except Exception as error:  # one broken source must not stop the others
+            outcome.error = f"{type(error).__name__}: {error}"
+            traceback.print_exc()
+    release = assemble(outcomes, live, site, now)
+    write_report(release, outcomes)
+    return release, outcomes
+
+
+def write_report(release: Release, outcomes: dict[str, Outcome]) -> None:
+    BUILD.mkdir(parents=True, exist_ok=True)
+    (BUILD / "changes.json").write_text(json.dumps({name: o.changes for name, o in outcomes.items() if o.changes}, indent=1, default=str))
+
+
+def report_markdown(release: Release, outcomes: dict[str, Outcome]) -> str:
+    lines = ["| Dataset | Read | Result | Added | Removed | Changed |", "|---|---|---|---|---|---|"]
+    for name, o in outcomes.items():
+        c = o.changes or {}
+        result = "failed: " + o.error[:150] if o.error else ("new version" if name in release.changed else "unchanged" if o.checked else "not due")
+        lines.append(f"| {name} | {'yes' if o.checked else 'no'} | {result} | {c.get('added', '')} | {c.get('removed', '')} | {c.get('updated', '')} |")
+    return "\n".join(lines) + "\n"

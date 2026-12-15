@@ -1,0 +1,117 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/airports.schema.json",
+ "title": "PackWise airports",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "airports"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "iata",
+     "name",
+     "country",
+     "lat",
+     "lon",
+     "size",
+     "timeZone"
+    ],
+    "properties": {
+     "iata": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3}$"
+     },
+     "icao": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "municipality": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "region": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+     },
+     "lon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "size": {
+      "enum": [
+       "large",
+       "medium"
+      ]
+     },
+     "timeZone": {
+      "type": "string",
+      "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+\\-]+)*$"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

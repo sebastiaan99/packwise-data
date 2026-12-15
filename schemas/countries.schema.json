@@ -1,0 +1,422 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/countries.schema.json",
+ "title": "PackWise countries",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "countries"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "iso2",
+     "iso3",
+     "name",
+     "flag",
+     "currencies",
+     "region",
+     "languages",
+     "isCountry",
+     "plugTypes",
+     "voltage",
+     "frequency",
+     "drivingSide"
+    ],
+    "properties": {
+     "iso2": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "iso3": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+     },
+     "name": {
+      "type": "object",
+      "required": [
+       "en"
+      ],
+      "properties": {
+       "en": {
+        "type": "string"
+       },
+       "nl": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "flag": {
+      "type": "string"
+     },
+     "currencies": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "code",
+        "name"
+       ],
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "symbol": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "callingCode": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "capital": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "region": {
+      "type": "string"
+     },
+     "subregion": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "languages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "landlocked": {
+      "type": "boolean"
+     },
+     "areaKm2": {
+      "type": "number",
+      "minimum": 0
+     },
+     "isCountry": {
+      "type": "boolean"
+     },
+     "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+     },
+     "lon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "plugTypes": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[A-O]$"
+        },
+        "minItems": 1
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "primaryPlugTypes": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[A-O]$"
+        }
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "adapterFromBelgium": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[A-O]$"
+        }
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "voltage": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 260
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "frequency": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "enum": [
+         50,
+         60
+        ]
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "emergency": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "type": "object",
+        "properties": {
+         "general": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "police": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "ambulance": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        },
+        "additionalProperties": false
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "tipping": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "enum": [
+         "none",
+         "roundUp",
+         "5-10",
+         "10-15",
+         "15-20"
+        ]
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "tapWater": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "enum": [
+         "yes",
+         "no",
+         "varies"
+        ]
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "drivingSide": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "enum": [
+         "left",
+         "right"
+        ]
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     },
+     "dressNote": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "required": [
+       "value",
+       "verified"
+      ],
+      "properties": {
+       "value": {
+        "type": "object",
+        "required": [
+         "en"
+        ],
+        "properties": {
+         "en": {
+          "type": "string"
+         },
+         "nl": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       },
+       "verified": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

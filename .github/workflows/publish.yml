@@ -1,0 +1,88 @@
+# Ingest what is due, check it, and publish the site on GitHub Pages.
+# One daily run covers every cadence: each source is read only when sources.yaml says it is due
+# (the published state.json remembers when it was last read). A push of pipeline code reads everything.
+name: publish
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Read every source, whatever its cadence
+        type: boolean
+        default: false
+      only:
+        description: Only these datasets, comma-separated (empty = all that are due)
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "schemas/**", "data/curated/**", "sources.yaml", "pyproject.toml", "uv.lock", ".github/workflows/publish.yml"]
+
+concurrency:
+  group: data-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      failed: ${{ steps.run.outputs.failed }}
+      changed: ${{ steps.run.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Test
+        run: uv run pytest -q
+      - name: Ingest, check and build the site
+        id: run
+        # A failing dataset keeps its previous version online; the others are still published.
+        continue-on-error: true
+        run: uv run python -m pipeline run ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }} --only "${{ inputs.only }}"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  report:
+    needs: [build, deploy]
+    if: always() && (needs.build.outputs.failed == 'true' || needs.build.result != 'success' || needs.deploy.result != 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the pipeline-failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create pipeline-failure --color B60205 --description "A scheduled data run failed" --force
+          body="Run $RUN on $(date -u +%Y-%m-%d) had a problem. Datasets that failed keep their previous version online. See the run summary."
+          number=$(gh issue list --label pipeline-failure --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then gh issue comment "$number" --body "$body"; else gh issue create --title "Data pipeline: a run failed" --label pipeline-failure --body "$body"; fi
+      - name: Fail the run
+        run: exit 1

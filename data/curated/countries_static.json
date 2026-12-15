@@ -1,0 +1,114 @@
+{
+ "dressNotes": {
+  "cons": {
+   "en": "Dress modestly: cover shoulders and knees in public.",
+   "nl": "Kleed je ingetogen: bedek schouders en knieën in het openbaar."
+  },
+  "strict": {
+   "en": "Strict dress norms apply. Wear loose clothing that covers arms and legs, and check the rules for head coverings.",
+   "nl": "Er gelden strenge kledingnormen. Draag losse kleding die armen en benen bedekt en bekijk de regels voor een hoofddeksel."
+  },
+  "modest": {
+   "en": "Modest clothing is appreciated outside tourist areas.",
+   "nl": "Ingetogen kleding wordt gewaardeerd buiten toeristische plekken."
+  },
+  "temple": {
+   "en": "Cover shoulders and knees in temples and take off your shoes.",
+   "nl": "Bedek schouders en knieën in tempels en doe je schoenen uit."
+  },
+  "church": {
+   "en": "Cover shoulders and knees when visiting churches and monasteries.",
+   "nl": "Bedek schouders en knieën in kerken en kloosters."
+  },
+  "mosque": {
+   "en": "Cover arms, legs and, for women, hair when visiting mosques.",
+   "nl": "Bedek armen, benen en, voor vrouwen, het haar in moskeeën."
+  },
+  "beach": {
+   "en": "Swimwear is for the beach only. Cover up in towns and shops.",
+   "nl": "Zwemkleding is enkel voor het strand. Draag iets erover in dorpen en winkels."
+  },
+  "holy": {
+   "en": "Cover shoulders and knees at holy sites.",
+   "nl": "Bedek schouders en knieën op heilige plaatsen."
+  }
+ },
+ "drivesLeft": [
+  "AG",
+  "AI",
+  "AU",
+  "BB",
+  "BD",
+  "BM",
+  "BN",
+  "BS",
+  "BT",
+  "BW",
+  "CC",
+  "CK",
+  "CX",
+  "CY",
+  "DM",
+  "FJ",
+  "FK",
+  "GB",
+  "GD",
+  "GG",
+  "GS",
+  "GY",
+  "HK",
+  "ID",
+  "IE",
+  "IM",
+  "IN",
+  "JE",
+  "JM",
+  "JP",
+  "KE",
+  "KI",
+  "KN",
+  "KY",
+  "LC",
+  "LK",
+  "LS",
+  "MO",
+  "MS",
+  "MT",
+  "MU",
+  "MV",
+  "MW",
+  "MY",
+  "MZ",
+  "NA",
+  "NF",
+  "NP",
+  "NR",
+  "NU",
+  "NZ",
+  "PG",
+  "PK",
+  "PN",
+  "SB",
+  "SC",
+  "SG",
+  "SH",
+  "SR",
+  "SZ",
+  "TC",
+  "TH",
+  "TK",
+  "TL",
+  "TO",
+  "TT",
+  "TV",
+  "TZ",
+  "UG",
+  "VC",
+  "VG",
+  "VI",
+  "WS",
+  "ZA",
+  "ZM",
+  "ZW"
+ ]
+}

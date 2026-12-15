@@ -1,0 +1,6 @@
+# The agent may only change proposals/ and leads/. Everything that decides what gets published is reviewed by the owner.
+/.github/      @sebastiaan99
+/schemas/      @sebastiaan99
+/pipeline/     @sebastiaan99
+/sources.yaml  @sebastiaan99
+/CODEOWNERS    @sebastiaan99

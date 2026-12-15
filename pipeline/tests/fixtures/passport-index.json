@@ -1,0 +1,3 @@
+{"be": {"be": {"status": "-1", "days": null}, "nl": {"status": "visa free", "days": null}, "za": {"status": "visa free", "days": 90},
+        "us": {"status": "eta", "days": 90}, "gb": {"status": "eta", "days": 180}, "fr": {"status": "visa free", "days": null}, "de": {"status": "visa free", "days": null}},
+ "nl": {"be": {"status": "visa free", "days": null}}}
