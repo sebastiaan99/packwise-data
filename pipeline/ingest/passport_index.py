@@ -26,8 +26,10 @@ def fetch(ctx: Context) -> Path:
 
 def parse(raw: Path, **_) -> list[dict]:
     data = json.loads(raw.read_text(encoding="utf-8"))
+    # The README shows lowercase codes, the file itself has uppercase ones: accept both.
+    passport = next(value for key, value in data.items() if key.lower() == PASSPORT)
     records = []
-    for code, entry in data[PASSPORT].items():
+    for code, entry in passport.items():
         status = str(entry.get("status", "")).strip().lower()
         if status == "-1" or code.lower() == PASSPORT:
             continue

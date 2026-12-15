@@ -1,3 +1,1 @@
-{"be": {"be": {"status": "-1", "days": null}, "nl": {"status": "visa free", "days": null}, "za": {"status": "visa free", "days": 90},
-        "us": {"status": "eta", "days": 90}, "gb": {"status": "eta", "days": 180}, "fr": {"status": "visa free", "days": null}, "de": {"status": "visa free", "days": null}},
- "nl": {"be": {"status": "visa free", "days": null}}}
+{"BE": {"BE": {"status": "-1", "days": null}, "NL": {"status": "visa free"}, "ZA": {"status": "visa free", "days": 90}, "US": {"status": "eta", "days": 90}, "GB": {"status": "eta", "days": 180}, "FR": {"status": "visa free", "days": null}, "DE": {"status": "visa free", "days": null}}, "NL": {"BE": {"status": "visa free", "days": null}}}

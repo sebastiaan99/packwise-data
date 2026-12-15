@@ -1,4 +1,4 @@
-"""Airports from OurAirports (public domain): large and medium airports with an IATA code and scheduled flights.
+"""Airports from OurAirports (public domain): large and medium airports with an IATA code.
 
 The output has the same fields as the app's bundled airports.json, so the app needs no migration.
 """
@@ -34,7 +34,9 @@ def parse(raw: Path, **_) -> list[dict]:
     airports = []
     with open(raw, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
-            if row["type"] not in SIZES or len(row["iata_code"]) != 3 or row["scheduled_service"] != "yes":
+            # Not filtered on scheduled_service: OurAirports leaves it empty for many airports with real flights,
+            # and the app's trips (past ones too) must keep finding every airport they use.
+            if row["type"] not in SIZES or len(row["iata_code"]) != 3:
                 continue
             lat, lon = round(float(row["latitude_deg"]), 5), round(float(row["longitude_deg"]), 5)
             airports.append({

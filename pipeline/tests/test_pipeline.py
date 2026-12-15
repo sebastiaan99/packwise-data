@@ -43,7 +43,7 @@ def go(tmp_path: Path, site: str, live: str | None = None, now: datetime = NOW, 
 def test_airports_keep_scheduled_large_and_medium_with_time_zones():
     airports = ourairports.parse(FIXTURES / "airports.csv")
     by_code = {a["iata"]: a for a in airports}
-    assert set(by_code) == {"BRU", "JNB", "CPT", "JFK", "AMS", "CRL"}
+    assert set(by_code) == {"BRU", "JNB", "CPT", "JFK", "AMS", "CRL", "KJK"}
     assert by_code["BRU"]["municipality"] == "Brussels" and by_code["CRL"]["municipality"] == "Charleroi"
     assert by_code["JFK"]["municipality"] == "New York"
     assert by_code["CPT"]["timeZone"] == "Africa/Johannesburg" and by_code["BRU"]["timeZone"] == "Europe/Brussels"
@@ -79,7 +79,13 @@ def test_stations_rank_the_capital():
 def test_visa_for_belgian_passports():
     records = passport_index.parse(FIXTURES / "passport-index.json")
     assert [r["country"] for r in records] == ["DE", "FR", "GB", "NL", "US", "ZA"]
-    assert {"country": "ZA", "status": "visa free", "days": 90} in records
+    assert {"country": "ZA", "status": "visa free", "days": 90} in records and {"country": "NL", "status": "visa free", "days": None} in records
+
+
+def test_visa_also_reads_lowercase_codes(tmp_path):
+    raw = tmp_path / "passport-index.json"
+    raw.write_text(json.dumps({"be": {"za": {"status": "visa free", "days": 90}}}))
+    assert passport_index.parse(raw) == [{"country": "ZA", "status": "visa free", "days": 90}]
 
 
 def test_visa_date_comes_from_the_readme(tmp_path):
