@@ -1,0 +1,5 @@
+{
+ "_note": "Changes waiting for review (site: v1/quarantine.json) by id. Approved ones are published in the next run; rejected ones never. From phase P4 the app adds its decisions here through decisions.yml.",
+ "approve": [],
+ "reject": []
+}

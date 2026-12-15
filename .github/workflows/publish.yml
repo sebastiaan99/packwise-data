@@ -30,6 +30,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The signing key (PW_SIGNING_KEY) is a secret of this environment only.
+    environment: production
     # Climate and sea temperatures wait between calls to stay within Open-Meteo's free limits.
     timeout-minutes: 60
     outputs:
@@ -48,6 +50,8 @@ jobs:
         id: run
         # A failing dataset keeps its previous version online; the others are still published.
         continue-on-error: true
+        env:
+          PW_SIGNING_KEY: ${{ secrets.PW_SIGNING_KEY }}
         run: uv run python -m pipeline run ${{ (inputs.force || github.event_name == 'push') && '--force' || '' }} --only "${{ inputs.only }}"
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -66,6 +70,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  signal:
+    # Tells iPhones about a new release through CloudKit. Skips quietly until the CloudKit secrets are set.
+    needs: [build, deploy]
+    if: needs.build.outputs.changed != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - name: Create the DataRelease record
+        env:
+          PW_CLOUDKIT_KEY: ${{ secrets.PW_CLOUDKIT_KEY }}
+          PW_CLOUDKIT_KEY_ID: ${{ secrets.PW_CLOUDKIT_KEY_ID }}
+          PW_CLOUDKIT_CONTAINER: ${{ secrets.PW_CLOUDKIT_CONTAINER }}
+        run: uv run python -m pipeline signal --site /nonexistent
 
   report:
     needs: [build, deploy]

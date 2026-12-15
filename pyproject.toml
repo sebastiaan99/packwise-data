@@ -8,6 +8,7 @@ dependencies = [
     "jsonschema>=4.23",
     "timezonefinder>=6.5",
     "openpyxl>=3.1",
+    "cryptography>=44",
 ]
 
 [dependency-groups]

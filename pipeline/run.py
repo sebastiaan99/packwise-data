@@ -10,6 +10,7 @@ from pathlib import Path
 from .core import BASE_URL, BUILD, CADENCE_DAYS, Context, download, iso
 from .datasets import DATASETS
 from .diff import changes
+from .policy import Item, apply as decide, decisions
 from .publish import Live, Outcome, Release, assemble, read_json
 from .validate import problems
 
@@ -49,6 +50,8 @@ def envelope(name: str, records: list[dict], meta: dict, now: datetime, today: s
 def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False, only: set[str] | None = None, strict: bool = True) -> tuple[Release, dict[str, Outcome]]:
     manifest = read_json(live, "v1/manifest.json") or {}
     state = read_json(live, "v1/state.json") or {}
+    waiting = [Item(**i) for i in (read_json(live, "v1/quarantine.json") or {}).get("items", [])]
+    decided = decisions()
     current: dict[str, list[dict] | None] = {}
     outcomes: dict[str, Outcome] = {}
     for name, dataset in DATASETS.items():
@@ -72,9 +75,11 @@ def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False
             if found:
                 outcome.error = "; ".join(found)
                 continue
-            outcome.envelope = built
-            outcome.changes = changes(name, previous, records)
-            current[name] = records
+            verdict = decide(name, dataset.key, previous, records, ctx.today, {i.id: i for i in waiting if i.dataset == name}, decided)
+            built["records"] = verdict.records
+            outcome.envelope, outcome.held, outcome.applied, outcome.first = built, verdict.held, verdict.applied, previous is None
+            outcome.changes = changes(name, previous, verdict.records)
+            current[name] = verdict.records
         except Exception as error:  # one broken source must not stop the others
             outcome.error = f"{type(error).__name__}: {error}"
             traceback.print_exc()
@@ -93,6 +98,8 @@ def report_markdown(release: Release, outcomes: dict[str, Outcome]) -> str:
     for name, o in outcomes.items():
         c = o.changes or {}
         result = "failed: " + o.error[:150] if o.error else ("new version" if name in release.changed else "unchanged" if o.checked else "not due")
+        result += f", {len(o.held)} waiting for review" if o.held else ""
         lines.append(f"| {name} | {'yes' if o.checked else 'no'} | {result} | {c.get('added', '')} | {c.get('removed', '')} | {c.get('updated', '')} |")
     notes = [f"- **{name}**: {note}" for name, o in outcomes.items() for note in o.notes[:15]]
+    notes.append(f"- Manifest {'signed' if release.signed else 'NOT signed (PW_SIGNING_KEY is not set)'}; {release.held} changes waiting for review.")
     return "\n".join(lines) + "\n" + ("\n**Notes**\n\n" + "\n".join(notes) + "\n" if notes else "")

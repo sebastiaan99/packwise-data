@@ -20,8 +20,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
+from dataclasses import asdict
+
+from . import changelog, signing
 from .core import canonical, iso, sha256, sources
 from .datasets import DATASETS
+from .policy import Item
 
 KEEP_VERSIONS = 5
 MANIFEST_VERSION = 1
@@ -39,6 +43,9 @@ class Outcome:
     error: str | None = None
     changes: dict | None = None
     notes: list[str] = field(default_factory=list)
+    held: list[Item] = field(default_factory=list)      # waiting for review (policy)
+    applied: list[dict] = field(default_factory=list)   # what was published, for the release notes
+    first: bool = False                                  # first release of this dataset
 
 
 @dataclass
@@ -46,6 +53,8 @@ class Release:
     changed: list[str] = field(default_factory=list)
     failed: dict[str, str] = field(default_factory=dict)
     manifest: dict | None = None
+    held: int = 0
+    signed: bool = False
 
 
 def content_hash(envelope: dict) -> str:
@@ -105,24 +114,54 @@ def assemble(outcomes: dict[str, Outcome], live: Live, site: Path, now: datetime
         if outcome.checked and not outcome.error:
             state[name] = {"checkedAt": iso(now), "records": entries[name]["records"]}
 
-    if release.changed or old_manifest is None:
+    # Waiting for review: fresh for datasets read in this run, carried over for the others.
+    old_items = (read_json(live, "v1/quarantine.json") or {}).get("items", [])
+    checked = {name for name, o in outcomes.items() if o.checked and not o.error}
+    items = [i for i in old_items if i["dataset"] not in checked] + [asdict(i) for name in checked for i in outcomes[name].held]
+    items.sort(key=lambda i: (i["dataset"], i["id"]))
+    quarantine_bytes = json.dumps({"items": items}, ensure_ascii=False, indent=1).encode() + b"\n"
+    quarantine_entry = {"path": "quarantine.json", "count": len(items), "sha256": sha256(quarantine_bytes)}
+    release.held = len(items)
+
+    release_id = now.strftime("%Y-%m-%dT%H-%MZ")
+    history = read_json(live, "v1/changelog/latest.json") or {"releases": []}
+    for old_release in history["releases"]:
+        if (notes := live(f"v1/{old_release['path']}")) is not None:
+            files[old_release["path"]] = notes
+    if release.changed or old_manifest is None or (old_manifest.get("quarantine") or {}).get("sha256") != quarantine_entry["sha256"]:
+        applied = {name: ([{"op": "add", "key": "*", "old": None, "new": {"name": f"first release, {entries[name]['records']:,} records"}}]
+                          if outcomes[name].first else outcomes[name].applied) for name in release.changed}
+        notes_path = f"changelog/{release_id}.json"
+        files[notes_path] = json.dumps(changelog.release_notes(applied, release_id, iso(now)), ensure_ascii=False, indent=1).encode() + b"\n"
+        history["releases"] = ([{"releaseId": release_id, "publishedAt": iso(now), "path": notes_path, "summary": summary(release.changed, entries),
+                                 "counts": changelog.counts(applied)}] + history["releases"])[:20]
         release.manifest = {
-            "manifestVersion": MANIFEST_VERSION, "releaseId": now.strftime("%Y-%m-%dT%H-%MZ"), "publishedAt": iso(now),
-            "minAppVersion": MIN_APP_VERSION, "datasets": dict(sorted(entries.items())),
-            "quarantine": {"path": "quarantine.json", "count": 0},
-            "summary": summary(release.changed, entries)}
+            "manifestVersion": MANIFEST_VERSION, "releaseId": release_id, "publishedAt": iso(now),
+            "minAppVersion": MIN_APP_VERSION, "datasets": dict(sorted(entries.items())), "changelog": notes_path,
+            "quarantine": quarantine_entry, "summary": summary(release.changed, entries)}
         manifest_bytes = json.dumps(release.manifest, ensure_ascii=False, indent=1).encode() + b"\n"
+        key = signing.load()
+        signature = signing.sign(manifest_bytes, key) if key else None
     else:
-        # Nothing changed: the manifest keeps its bytes, so its signature (phase P3) and publishedAt stay the same.
+        # Nothing changed: the manifest keeps its bytes and its signature, and publishedAt stays the same.
         manifest_bytes = live("v1/manifest.json")
         release.manifest = old_manifest
+        signature = live("v1/manifest.sig")
+    release.signed = signature is not None
+    for kept in history["releases"]:
+        files.setdefault(kept["path"], live(f"v1/{kept['path']}") or b"")
 
     out = site / "v1"
     (out / "data").mkdir(parents=True, exist_ok=True)
     for path, data in files.items():
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_bytes(data)
     (out / "manifest.json").write_bytes(manifest_bytes)
-    (out / "quarantine.json").write_bytes(live("v1/quarantine.json") or b'{"items":[]}\n')
+    if signature:
+        (out / "manifest.sig").write_bytes(signature)
+    (out / "quarantine.json").write_bytes(quarantine_bytes)
+    (out / "changelog").mkdir(exist_ok=True)
+    (out / "changelog" / "latest.json").write_text(json.dumps(history, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (out / "state.json").write_text(json.dumps(dict(sorted(state.items())), indent=1) + "\n")
     (out / "versions.json").write_text(json.dumps(dict(sorted(versions.items())), indent=1) + "\n")
     (site / ".nojekyll").write_bytes(b"")
@@ -151,7 +190,8 @@ def status_page(manifest: dict | None, state: dict) -> str:
 <title>PackWise data</title><style>body{{font:15px -apple-system,system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#222}}
 table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;padding:.4rem;border-bottom:1px solid #ddd}}.bad{{color:#b00}}a{{color:#0a66c2}}</style>
 <h1>PackWise data</h1><p>Open travel data for the PackWise app, rebuilt from public sources. No personal data.
-Release {html.escape(released)}. <a href="v1/manifest.json">manifest.json</a> · <a href="LICENSES.html">Sources and licences</a></p>
+Release {html.escape(released)}. <a href="v1/manifest.json">manifest.json</a> · <a href="v1/changelog/latest.json">What changed</a> ·
+<a href="v1/quarantine.json">Waiting for review: {((manifest or {}).get("quarantine") or {}).get("count", 0)}</a> · <a href="LICENSES.html">Sources and licences</a></p>
 <table><tr><th>Dataset</th><th>Version</th><th>Records</th><th>Changed</th><th>Checked (UTC)</th><th></th></tr>{rows}</table></html>
 """
 
