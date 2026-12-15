@@ -55,3 +55,16 @@ def verify(data: bytes, signature: bytes, public: str) -> bool:
         return True
     except Exception:
         return False
+
+
+def generate_cloudkit(out: Path) -> str:
+    """A CloudKit server-to-server key (ECDSA P-256): the private key goes to `out`, the public key (PEM) is returned
+    to paste into the CloudKit Console under Tokens & Keys → Server-to-Server Keys."""
+    from cryptography.hazmat.primitives.asymmetric import ec
+    key = ec.generate_private_key(ec.SECP256R1())
+    pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    out = out.expanduser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.touch(mode=0o600, exist_ok=False)
+    out.write_bytes(pem)
+    return key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()

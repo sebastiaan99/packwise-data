@@ -144,3 +144,16 @@ def test_the_cloudkit_request_is_signed_as_apple_describes():
     message = f"2026-12-16T04:20:00Z:{base64.b64encode(hashlib.sha256(payload).digest()).decode()}:/database/1/iCloud.be.sebastiaanheirbaut.packwise/production/public/records/modify"
     key.public_key().verify(base64.b64decode(headers["x-apple-cloudkit-request-signaturev1"]), message.encode(), ec.ECDSA(hashes.SHA256()))
     assert cloudkit_signal.send(manifest, now).startswith("skipped")
+
+
+def test_signal_targets_are_one_per_line():
+    text = "iCloud.be.sebastiaanheirbaut.packwise development abc123\niCloud.be.sebastiaanheirbaut.packwise.dev development def456\nnonsense\n"
+    assert cloudkit_signal.targets(text) == [("iCloud.be.sebastiaanheirbaut.packwise", "development", "abc123"),
+                                             ("iCloud.be.sebastiaanheirbaut.packwise.dev", "development", "def456")]
+
+
+def test_a_cloudkit_key_pair_signs_requests(tmp_path):
+    public = signing.generate_cloudkit(tmp_path / "ck.pem")
+    assert public.startswith("-----BEGIN PUBLIC KEY-----")
+    request = cloudkit_signal.signed_request("iCloud.x", "id", (tmp_path / "ck.pem").read_text(), b"{}", datetime(2026, 12, 16, tzinfo=timezone.utc), "development")
+    assert "/development/public/records/modify" in request.full_url

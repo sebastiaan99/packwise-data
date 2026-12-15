@@ -1,6 +1,7 @@
 """python -m pipeline run [--force] [--only fx,airports] [--live URL-or-folder] [--site site]
 python -m pipeline licenses        (writes LICENSES.md from sources.yaml)
 python -m pipeline keys generate --out FILE   (new signing key; prints the public key for the app)
+python -m pipeline keys cloudkit --out FILE   (new CloudKit server-to-server key; prints the public key for the CloudKit Console)
 python -m pipeline signal --site site         (after a deploy: DataRelease record in CloudKit)"""
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ from pathlib import Path
 from .core import BASE_URL, SITE, Context, download, now_utc
 from .cloudkit_signal import send
 from .publish import licenses_markdown
-from .signing import generate
+from .signing import generate, generate_cloudkit
 from .run import live_site, report_markdown, run
 
 
@@ -27,7 +28,7 @@ def main() -> int:
     go.add_argument("--budget-minutes", type=float, default=45, help="climate and sea stop in time to finish within this")
     commands.add_parser("licenses", help="write LICENSES.md")
     keys = commands.add_parser("keys", help="signing keys")
-    keys.add_argument("action", choices=["generate"])
+    keys.add_argument("action", choices=["generate", "cloudkit"])
     keys.add_argument("--out", required=True, help="where to write the private key (keep it out of this repository)")
     signal = commands.add_parser("signal", help="create the CloudKit DataRelease record for the published manifest")
     signal.add_argument("--site", default=str(SITE))
@@ -37,6 +38,12 @@ def main() -> int:
         out = Path(args.out).expanduser().resolve()
         if Path.cwd().resolve() in out.parents:
             parser.error("write the private key outside this repository, for example to your Desktop")
+        if args.action == "cloudkit":
+            public = generate_cloudkit(out)
+            print(f"Private key written to {out} (only you can read it).")
+            print("Public key for the CloudKit Console (copy all lines):")
+            print(public)
+            return 0
         public = generate(out)
         print(f"Private key written to {out} (only you can read it).")
         print(f"Public key for the app: {public}")

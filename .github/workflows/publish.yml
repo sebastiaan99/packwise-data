@@ -85,8 +85,7 @@ jobs:
       - name: Create the DataRelease record
         env:
           PW_CLOUDKIT_KEY: ${{ secrets.PW_CLOUDKIT_KEY }}
-          PW_CLOUDKIT_KEY_ID: ${{ secrets.PW_CLOUDKIT_KEY_ID }}
-          PW_CLOUDKIT_CONTAINER: ${{ secrets.PW_CLOUDKIT_CONTAINER }}
+          PW_CLOUDKIT_TARGETS: ${{ secrets.PW_CLOUDKIT_TARGETS }}
         run: uv run python -m pipeline signal --site /nonexistent
 
   report:
