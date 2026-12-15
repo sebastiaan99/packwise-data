@@ -123,12 +123,12 @@ sources:
 
   - id: eurostat-ppp
     dataset: price-levels
-    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind
     license: Eurostat re-use policy (CC-BY-4.0 compatible, attribution)
     trust: 1
     method: script
     cadence: yearly
-    notes: PLI_EU27_2020 for household consumption and for the restaurants & accommodation category (look up the COICOP 2018 category code). ~37 European countries.
+    notes: PLI_EU27_2020 for household final consumption (E011) and restaurants and hotels (A0111). ~37 European countries. (The table is prc_ppp_ind; prc_ppp_ind_1 has no na_item.)
 
   - id: worldbank-pli
     dataset: price-levels
@@ -170,7 +170,7 @@ sources:
   - id: nap-charging-nl
     dataset: evCharging
     url: https://opendata.ndw.nu
-    license: check on first run (AFIR data must be free of charge)
+    license: CC0-1.0 (NDW open data terms; credit appreciated)
     trust: 1
     method: script
     cadence: weekly
@@ -247,7 +247,7 @@ sources:
     trust: 2
     method: script
     cadence: quarterly
-    notes: Public + school holidays for ~36 countries. Flemish school holidays present through 2027-28.
+    notes: Public + school holidays for ~36 countries (default branch is develop). Flemish school holidays present through 2027-28.
     verified: 2026-12-15
 
   - id: nager-date

@@ -38,6 +38,7 @@ class Outcome:
     checked: bool = False             # the source was read in this run
     error: str | None = None
     changes: dict | None = None
+    notes: list[str] = field(default_factory=list)
 
 
 @dataclass

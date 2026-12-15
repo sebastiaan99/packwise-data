@@ -15,12 +15,12 @@ Derived datasets are published under the most restrictive licence of their input
 - **open-meteo-marine** (sea-temperature): https://marine-api.open-meteo.com/v1/marine · licence: CC-BY-4.0 (data); free API for non-commercial use only
 - **weatherkit** (none in the pipeline (in-app only)):  · licence: Apple WeatherKit terms
 - **frankfurter-ecb** (fx): https://api.frankfurter.dev/v2/rates?providers=ECB · licence: MIT (software); ECB reference rates
-- **eurostat-ppp** (price-levels): https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1 · licence: Eurostat re-use policy (CC-BY-4.0 compatible, attribution)
+- **eurostat-ppp** (price-levels): https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind · licence: Eurostat re-use policy (CC-BY-4.0 compatible, attribution)
 - **worldbank-pli** (price-levels): https://api.worldbank.org/v2/country/all/indicator/PA.NUS.PRVT.PLI?format=json · licence: CC-BY-4.0
 - **eu-oil-bulletin** (fuel): https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en · licence: European Commission re-use policy (attribution)
 - **autovig-vignettes** (tolls (vignettes)): https://autovig.eu/data/v1/index.json · licence: CC-BY-4.0
 - **toll-operators** (tolls (distance-based)): various (e.g. French, Italian, Portuguese, Spanish motorway operators) · licence: Official information (facts only)
-- **nap-charging-nl** (evCharging): https://opendata.ndw.nu · licence: check on first run (AFIR data must be free of charge)
+- **nap-charging-nl** (evCharging): https://opendata.ndw.nu · licence: CC0-1.0 (NDW open data terms; credit appreciated)
 - **nap-charging-fr** (evCharging): https://transport.data.gouv.fr (IRVE consolidated file / QualiCharge) · licence: Licence Ouverte (Etalab) — verify per dataset
 - **nap-charging-de** (evCharging): https://mobilithek.info · licence: per offer (free registration may be needed)
 - **nap-charging-be** (evCharging): https://www.transportdata.be · licence: per dataset

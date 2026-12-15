@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/priceLevels.schema.json",
+ "title": "PackWise priceLevels",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "priceLevels"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "country",
+     "general",
+     "restaurantsAccommodation",
+     "year",
+     "basis"
+    ],
+    "properties": {
+     "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "general": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+     },
+     "restaurantsAccommodation": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+     },
+     "year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100
+     },
+     "basis": {
+      "enum": [
+       "eurostat",
+       "worldbank"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

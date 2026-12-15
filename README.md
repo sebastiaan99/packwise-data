@@ -12,6 +12,17 @@ No personal data lives here, and none ever should: this repository is public.
 | `stations` | Trainline stations | ODbL 1.0 | weekly |
 | `visa_BE` | imorte/passport-index-data (indicative only) | MIT | monthly |
 | `fx` | ECB reference rates via Frankfurter | ECB terms | daily |
+| `airlines` | Wikidata (+ OpenFlights for missing names, PackWise corrections) | ODbL 1.0 | monthly |
+| `holidays` | OpenHolidays (+ Flemish school holidays), Nager.Date | ODbL 1.0 | quarterly |
+| `priceLevels` | Eurostat PPP, World Bank (Belgium = 100) | CC BY 4.0 | yearly |
+| `fuel` | EU Weekly Oil Bulletin (EU 27) | EC re-use, attribution | weekly |
+| `tolls` | Autovig (vignettes) | CC BY 4.0 | monthly |
+| `trainsNight` | Open Night Train Database, © Back-on-Track Europe | ODbL 1.0 | weekly |
+| `destinations` | GeoNames cities15000 + Wikidata (UNESCO) + `data/curated/destinations.yaml` | CC BY 4.0 | quarterly |
+| `climate` | Open-Meteo ERA5 archive, 10-year monthly averages (built a part per run) | CC BY 4.0 | yearly |
+| `sea` | Open-Meteo marine, sea temperature since 2022 (built a part per run) | CC BY 4.0 | yearly |
+| `routes` | Wikipedia "Airlines and destinations" + Wikidata | CC BY-SA 4.0 | weekly |
+| `evCharging` | NDW (Dutch access point), Eurostat household electricity | CC BY 4.0 / CC0 | weekly |
 
 Every source, licence and cadence is in [`sources.yaml`](sources.yaml); attributions in [LICENSES.md](LICENSES.md).
 What the AI agent may do: [AGENT.md](AGENT.md).

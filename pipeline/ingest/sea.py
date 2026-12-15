@@ -1,0 +1,74 @@
+"""Sea surface temperature per coastal destination and month, via Open-Meteo's marine API (CC BY 4.0).
+
+The marine archive starts in 2022, so the averages have a short baseline (`baselineYears`). A destination is coastal
+when the nearest sea cell of the marine model is within 30 km; inland destinations are remembered with `coastal: false`
+so they aren't asked again. Built a part per run, like climate.
+"""
+from __future__ import annotations
+
+import statistics
+import urllib.error
+import urllib.parse
+from collections import defaultdict
+from datetime import date
+
+from ..core import Context
+from ..base import Built, Current
+from ..geo import km
+
+API = "https://marine-api.open-meteo.com/v1/marine"
+FIRST_YEAR = 2022
+COASTAL_KM = 30
+PER_RUN = 120
+PAUSE_SECONDS = 2
+
+
+def period(today: date) -> str:
+    return f"{FIRST_YEAR}-{today.year - 1}"
+
+
+def monthly(hourly: dict) -> list[float | None]:
+    values = defaultdict(list)
+    for moment, value in zip(hourly["time"], hourly["sea_surface_temperature"]):
+        if value is not None:
+            values[int(moment[5:7])].append(value)
+    return [round(statistics.fmean(values[m]), 1) if values[m] else None for m in range(1, 13)]
+
+
+def incomplete(previous: list[dict] | None, current: Current) -> bool:
+    done = {r["id"] for r in previous or [] if r["baselineYears"] == period(date.today())}
+    return any(d["id"] not in done for d in current.get("destinations") or [])
+
+
+def build(ctx: Context, current: Current, previous: list[dict] | None) -> Built:
+    years = period(ctx.today)
+    destinations = sorted(current.get("destinations") or [], key=lambda d: (not d["isCapital"], -d["population"], d["id"]))
+    ids = {d["id"] for d in destinations}
+    kept = {r["id"]: r for r in previous or [] if r["id"] in ids}
+    todo = [d for d in destinations if kept.get(d["id"], {}).get("baselineYears") != years][:PER_RUN]
+    notes = []
+    for destination in todo:
+        query = urllib.parse.urlencode({"latitude": destination["lat"], "longitude": destination["lon"], "hourly": "sea_surface_temperature",
+                                        "start_date": f"{FIRST_YEAR}-01-01", "end_date": f"{ctx.today.year - 1}-12-31",
+                                        "cell_selection": "sea", "timezone": "GMT"})
+        try:
+            answer = ctx.json(f"{API}?{query}")
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                notes.append("Open-Meteo's limit reached; the rest follows in the next runs.")
+                break
+            if error.code == 400:  # no sea cell anywhere near
+                answer = None
+            else:
+                raise
+        distance = km(destination["lat"], destination["lon"], answer["latitude"], answer["longitude"]) if answer else None
+        temperatures = monthly(answer["hourly"]) if answer and "hourly" in answer else [None] * 12
+        coastal = distance is not None and distance <= COASTAL_KM and any(t is not None for t in temperatures)
+        kept[destination["id"]] = {"id": destination["id"], "name": destination["name"], "country": destination["country"],
+                                   "coastal": coastal, "seaCellKm": round(distance, 1) if distance is not None else None,
+                                   "baselineYears": years, "monthlySeaC": temperatures if coastal else None}
+        ctx.pause(PAUSE_SECONDS)
+    remaining = sum(1 for d in destinations if kept.get(d["id"], {}).get("baselineYears") != years)
+    if remaining:
+        notes.append(f"{len(destinations) - remaining} of {len(destinations)} destinations checked; {remaining} to go.")
+    return Built(sorted(kept.values(), key=lambda r: r["id"]), {"sourceDates": {"open-meteo-marine": ctx.today.isoformat()}, "notes": notes})

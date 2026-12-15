@@ -7,7 +7,7 @@ import urllib.error
 from datetime import datetime
 from pathlib import Path
 
-from .core import BASE_URL, BUILD, CADENCE_DAYS, Context, download, iso, sources
+from .core import BASE_URL, BUILD, CADENCE_DAYS, Context, download, iso
 from .datasets import DATASETS
 from .diff import changes
 from .publish import Live, Outcome, Release, assemble, read_json
@@ -41,15 +41,14 @@ def is_due(checked_at: str | None, cadence: str, now: datetime) -> bool:
 def envelope(name: str, records: list[dict], meta: dict, now: datetime, today: str) -> dict:
     dataset = DATASETS[name]
     extra = {"asOf": meta["asOf"]} if "asOf" in meta else {}
+    dates = meta.get("sourceDates") or {dataset.sources[0]: meta.get("sourceDate") or meta.get("asOf") or today}
     return {"dataset": name, "schemaVersion": dataset.schema_version, "version": 1, "builtAt": iso(now),
-            "sources": [dataset.source_id], "license": dataset.license,
-            "sourceDates": {dataset.source_id: meta.get("sourceDate") or meta.get("asOf") or today}, **extra, "records": records}
+            "sources": list(dataset.sources), "license": dataset.license, "sourceDates": dates, **extra, "records": records}
 
 
 def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False, only: set[str] | None = None, strict: bool = True) -> tuple[Release, dict[str, Outcome]]:
     manifest = read_json(live, "v1/manifest.json") or {}
     state = read_json(live, "v1/state.json") or {}
-    registry = sources()
     current: dict[str, list[dict] | None] = {}
     outcomes: dict[str, Outcome] = {}
     for name, dataset in DATASETS.items():
@@ -57,17 +56,17 @@ def run(ctx: Context, live: Live, site: Path, now: datetime, force: bool = False
         published = read_json(live, f"v1/{entry['path']}") if entry else None
         previous = published["records"] if published else None
         current[name] = previous
-        cadence = registry.get(dataset.source_id, {}).get("cadence", "weekly")
-        due = force or entry is None or is_due(state.get(name, {}).get("checkedAt"), cadence, now)
+        due = (force or entry is None or is_due(state.get(name, {}).get("checkedAt"), dataset.cadence, now)
+               or bool(dataset.incomplete and dataset.incomplete(previous, current)))
         if (only and name not in only) or not due:
             outcomes[name] = Outcome(name)
             continue
         outcome = Outcome(name, checked=True)
         outcomes[name] = outcome
         try:
-            raw = dataset.module.fetch(ctx)
-            records = dataset.module.parse(raw, **dataset.inputs(current))
-            meta = dataset.module.meta(raw) if hasattr(dataset.module, "meta") else {}
+            result = dataset.build(ctx, current, previous)
+            records, meta = result.records, result.meta
+            outcome.notes = list(meta.get("notes") or [])
             built = envelope(name, records, meta, now, ctx.today.isoformat())
             found = problems(built, previous, current, strict=strict)
             if found:
@@ -95,4 +94,5 @@ def report_markdown(release: Release, outcomes: dict[str, Outcome]) -> str:
         c = o.changes or {}
         result = "failed: " + o.error[:150] if o.error else ("new version" if name in release.changed else "unchanged" if o.checked else "not due")
         lines.append(f"| {name} | {'yes' if o.checked else 'no'} | {result} | {c.get('added', '')} | {c.get('removed', '')} | {c.get('updated', '')} |")
-    return "\n".join(lines) + "\n"
+    notes = [f"- **{name}**: {note}" for name, o in outcomes.items() for note in o.notes[:15]]
+    return "\n".join(lines) + "\n" + ("\n**Notes**\n\n" + "\n".join(notes) + "\n" if notes else "")

@@ -1,0 +1,106 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/sea.schema.json",
+ "title": "PackWise sea",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "sea"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "country",
+     "coastal",
+     "baselineYears"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "coastal": {
+      "type": "boolean"
+     },
+     "seaCellKm": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "baselineYears": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{4}$"
+     },
+     "monthlySeaC": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": -3,
+       "maximum": 40
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

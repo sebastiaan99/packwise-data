@@ -27,15 +27,20 @@ URLS = {
 
 def fake_fetch(overrides: dict[str, bytes] | None = None):
     def fetch(url: str) -> bytes:
+        if url not in URLS:
+            raise ConnectionError(f"no fixture for {url}")
         if overrides and URLS[url] in overrides:
             return overrides[URLS[url]]
         return (FIXTURES / URLS[url]).read_bytes()
     return fetch
 
 
-def go(tmp_path: Path, site: str, live: str | None = None, now: datetime = NOW, overrides=None, **kwargs):
-    ctx = Context(today=now.date(), fetch=fake_fetch(overrides), raw=tmp_path / "raw")
-    return run(ctx, live_site(str(tmp_path / (live or "nothing"))), tmp_path / site, now, strict=False, **kwargs)
+P1 = {"fx", "countries", "airports", "stations", "visa_BE"}
+
+
+def go(tmp_path: Path, site: str, live: str | None = None, now: datetime = NOW, overrides=None, only=P1, **kwargs):
+    ctx = Context(today=now.date(), fetch=fake_fetch(overrides), raw=tmp_path / "raw", pause=lambda seconds: None)
+    return run(ctx, live_site(str(tmp_path / (live or "nothing"))), tmp_path / site, now, strict=False, only=only, **kwargs)
 
 
 # Parsers
@@ -152,7 +157,7 @@ def test_first_release_publishes_every_dataset_with_matching_hashes(tmp_path):
     release, outcomes = go(tmp_path, "site1")
     assert not release.failed, release.failed
     published = manifest(tmp_path / "site1")
-    assert set(published["datasets"]) == set(DATASETS)
+    assert set(published["datasets"]) == P1
     for name, entry in published["datasets"].items():
         data = (tmp_path / "site1" / "v1" / entry["path"]).read_bytes()
         assert sha256(data) == entry["sha256"] and len(data) == entry["bytes"] and entry["version"] == 1

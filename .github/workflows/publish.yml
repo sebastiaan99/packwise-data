@@ -30,7 +30,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Climate and sea temperatures wait between calls to stay within Open-Meteo's free limits.
+    timeout-minutes: 60
     outputs:
       failed: ${{ steps.run.outputs.failed }}
       changed: ${{ steps.run.outputs.changed }}

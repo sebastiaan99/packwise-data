@@ -1,0 +1,171 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/climate.schema.json",
+ "title": "PackWise climate",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "climate"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "country",
+     "baselineYears",
+     "months"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "baselineYears": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{4}$"
+     },
+     "months": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+       "type": "object",
+       "required": [
+        "month"
+       ],
+       "properties": {
+        "month": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 12
+        },
+        "tMaxMean": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": -60,
+         "maximum": 60
+        },
+        "tMinMean": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": -80,
+         "maximum": 50
+        },
+        "apparentTMaxMean": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": -70,
+         "maximum": 70
+        },
+        "precipDays": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 31
+        },
+        "precipMm": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 3000
+        },
+        "sunshineHours": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 24
+        },
+        "humidityMean": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 100
+        },
+        "windMaxMean": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 300
+        },
+        "daylightHours": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "minimum": 0,
+         "maximum": 24
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

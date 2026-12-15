@@ -1,0 +1,181 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/destinations.schema.json",
+ "title": "PackWise destinations",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "destinations"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "country",
+     "lat",
+     "lon",
+     "timeZone",
+     "population",
+     "isCapital",
+     "nearestAirports"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "admin1": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "lat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+     },
+     "lon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "timeZone": {
+      "type": "string"
+     },
+     "population": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "isCapital": {
+      "type": "boolean"
+     },
+     "nearestAirports": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "iata",
+        "km"
+       ],
+       "properties": {
+        "iata": {
+         "type": "string",
+         "pattern": "^[A-Z0-9]{3}$"
+        },
+        "km": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 20000
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "nearestStations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "km"
+       ],
+       "properties": {
+        "id": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "km": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 100
+        }
+       },
+       "additionalProperties": false
+      }
+     },
+     "unescoSitesNearby": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "bestMonths": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12
+      }
+     },
+     "avoidMonths": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12
+      }
+     },
+     "notes": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}

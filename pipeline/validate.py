@@ -15,7 +15,13 @@ from .datasets import DATASETS
 MAX_BYTES = 10 * 1024 * 1024
 MAX_SHRINK = 0.05
 # A first release must at least look complete. Later runs are guarded by MAX_SHRINK.
-MIN_RECORDS = {"countries": 240, "airports": 3000, "stations": 15000, "visa_BE": 150, "fx": 20}
+MIN_RECORDS = {"countries": 240, "airports": 3000, "stations": 15000, "visa_BE": 150, "fx": 20, "airlines": 500, "holidays": 2000,
+               "priceLevels": 100, "fuel": 25, "tolls": 20, "trainsNight": 30, "destinations": 1000, "routes": 300, "evCharging": 20}
+FUEL_PER_LITRE = (0.5, 3.5)
+VIGNETTE_EUR = (1, 150)
+# Belgium = 100. The spec said 20–250, but real World Bank levels go lower (Egypt is about 18).
+PRICE_LEVEL = (5, 300)
+CHARGING_PER_KWH = (0.05, 1.5)
 EXPECTED_TIME_ZONES = {"BRU": "Europe/Brussels", "JNB": "Africa/Johannesburg", "CPT": "Africa/Johannesburg", "JFK": "America/New_York"}
 FX_MAX_DAILY_MOVE = 0.20
 # Currencies that can move faster than the guard allows.
@@ -49,12 +55,12 @@ def problems(envelope: dict, previous: list[dict] | None, others: dict[str, list
     if previous and len(records) < len(previous) * (1 - MAX_SHRINK):
         found.append(f"shrinks from {len(previous)} to {len(records)} records (more than {MAX_SHRINK:.0%})")
     countries = {c["iso2"] for c in others.get("countries") or []}
-    if countries and name in ("airports", "stations", "visa_BE"):
-        field = "country"
-        unknown = sorted({r[field] for r in records} - countries)
+    if countries and name != "countries":
+        unknown = sorted({r["country"] for r in records if isinstance(r.get("country"), str)} - countries)
         if unknown:
             found.append(f"unknown country codes: {', '.join(unknown[:10])}")
     found += RULES.get(name, lambda *_: [])(records, previous)
+    found += references(name, records, others)
     return found
 
 
@@ -86,4 +92,58 @@ def fx(records, previous):
     return found
 
 
-RULES = {"airports": airports, "countries": countries, "fx": fx}
+def between(records, fields, bounds, label):
+    low, high = bounds
+    return [f"{r.get('country') or r.get('id')} {field} {r[field]} is outside {low}–{high} {label}"
+            for r in records for field in fields if r.get(field) is not None and not low <= r[field] <= high][:10]
+
+
+def fuel(records, previous):
+    return between(records, ["euro95PerLitre", "dieselPerLitre", "lpgPerLitre"], FUEL_PER_LITRE, "€/l")
+
+
+def tolls(records, previous):
+    return between(records, ["amountEUR"], VIGNETTE_EUR, "€")
+
+
+def price_levels(records, previous):
+    found = between(records, ["general", "restaurantsAccommodation"], PRICE_LEVEL, "(BE = 100)")
+    belgium = next((r for r in records if r["country"] == "BE"), None)
+    if belgium and abs(belgium["general"] - 100) > 0.5:
+        found.append(f"Belgium should be 100, is {belgium['general']}")
+    return found
+
+
+def ev_charging(records, previous):
+    return between(records, ["acMedianPerKwh", "dcMedianPerKwh", "hpcMedianPerKwh", "homePerKwh"], CHARGING_PER_KWH, "€/kWh")
+
+
+def climate(records, previous):
+    found = []
+    for r in records:
+        for m in r["months"]:
+            if m["tMaxMean"] is not None and not -40 <= m["tMaxMean"] <= 55:
+                found.append(f"{r['id']} month {m['month']} tMax {m['tMaxMean']}")
+            if m["sunshineHours"] is not None and not 0 <= m["sunshineHours"] <= 15:
+                found.append(f"{r['id']} month {m['month']} sunshine {m['sunshineHours']} h/day")
+    return found[:10]
+
+
+RULES = {"airports": airports, "countries": countries, "fx": fx, "fuel": fuel, "tolls": tolls, "priceLevels": price_levels,
+         "evCharging": ev_charging, "climate": climate}
+
+
+def references(name: str, records: list[dict], others: dict[str, list[dict] | None]) -> list[str]:
+    """Codes that must exist in another dataset."""
+    airports = {a["iata"] for a in others.get("airports") or []}
+    airlines = {a["iata"] for a in others.get("airlines") or []}
+    found = []
+    if name == "routes" and airports:
+        missing = sorted({code for r in records for code in (r["origin"], r["destination"])} - airports)
+        found += [f"routes use unknown airports: {', '.join(missing[:10])}"] if missing else []
+        unknown = sorted({r["airline"] for r in records if r["airline"]} - airlines) if airlines else []
+        found += [f"routes use unknown airlines: {', '.join(unknown[:10])}"] if unknown else []
+    if name == "destinations" and airports:
+        missing = sorted({a["iata"] for r in records for a in r["nearestAirports"]} - airports)
+        found += [f"destinations point to unknown airports: {', '.join(missing[:10])}"] if missing else []
+    return found

@@ -5,6 +5,7 @@ import hashlib
 import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
@@ -49,6 +50,16 @@ class Context:
     today: date = field(default_factory=lambda: datetime.now(timezone.utc).date())
     fetch: Fetcher = download
     raw: Path = RAW
+    # Waits between calls to the same API. Tests pass a function that does nothing.
+    pause: Callable[[float], None] = time.sleep
+
+    def json(self, url: str):
+        return json.loads(self.fetch(url))
+
+    def sparql(self, query: str) -> list[dict]:
+        """Wikidata Query Service rows as {variable: value}. Pinned property ids live in the module that asks."""
+        rows = self.json("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(query))["results"]["bindings"]
+        return [{key: cell["value"] for key, cell in row.items()} for row in rows]
 
     def save(self, source_id: str, name: str, url: str) -> Path:
         folder = self.raw / source_id / self.today.isoformat()

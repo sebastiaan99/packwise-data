@@ -1,0 +1,3 @@
+# Hand-kept facts about destinations, by GeoNames id. The agent proposes additions (AGENT.md, task T7).
+# Fields: geonameId (required), tags (beach, city, ski, safari, wine, hiking, diving, …), bestMonths, avoidMonths (1–12), notes.
+destinations: []

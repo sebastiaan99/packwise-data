@@ -1,0 +1,520 @@
+{
+ "_note": "PackWise's own corrections. They win over Wikidata. Alliances: current members by IATA code.",
+ "fixes": [
+  {
+   "iata": "TB",
+   "icao": "JAF",
+   "name": "TUI fly Belgium",
+   "country": "BE"
+  },
+  {
+   "iata": "OR",
+   "icao": "TFL",
+   "name": "TUI fly Netherlands",
+   "country": "NL"
+  },
+  {
+   "iata": "X3",
+   "icao": "TUI",
+   "name": "TUI fly Deutschland",
+   "country": "DE"
+  },
+  {
+   "iata": "BY",
+   "icao": "TOM",
+   "name": "TUI Airways",
+   "country": "GB"
+  },
+  {
+   "iata": "FA",
+   "icao": "SFR",
+   "name": "FlySafair",
+   "country": "ZA"
+  },
+  {
+   "iata": "4Z",
+   "icao": "LNK",
+   "name": "Airlink",
+   "country": "ZA"
+  },
+  {
+   "iata": "HV",
+   "icao": "TRA",
+   "name": "Transavia",
+   "country": "NL"
+  },
+  {
+   "iata": "TO",
+   "icao": "TVF",
+   "name": "Transavia France",
+   "country": "FR"
+  },
+  {
+   "iata": "VY",
+   "icao": "VLG",
+   "name": "Vueling",
+   "country": "ES"
+  },
+  {
+   "iata": "LX",
+   "icao": "SWR",
+   "name": "SWISS",
+   "country": "CH"
+  },
+  {
+   "iata": "MS",
+   "icao": "MSR",
+   "name": "EgyptAir",
+   "country": "EG"
+  },
+  {
+   "iata": "KL",
+   "icao": "KLM",
+   "name": "KLM",
+   "country": "NL"
+  },
+  {
+   "iata": "U2",
+   "icao": "EZY",
+   "name": "easyJet",
+   "country": "GB"
+  },
+  {
+   "iata": "AZ",
+   "icao": "ITY",
+   "name": "ITA Airways",
+   "country": "IT"
+  },
+  {
+   "iata": "4Y",
+   "icao": "OCN",
+   "name": "Discover Airlines",
+   "country": "DE"
+  },
+  {
+   "iata": "JX",
+   "icao": "SJX",
+   "name": "Starlux Airlines",
+   "country": "TW"
+  },
+  {
+   "iata": "N0",
+   "icao": "NBT",
+   "name": "Norse Atlantic Airways",
+   "country": "NO"
+  },
+  {
+   "iata": "MX",
+   "icao": "MXY",
+   "name": "Breeze Airways",
+   "country": "US"
+  },
+  {
+   "iata": "XP",
+   "icao": "VXP",
+   "name": "Avelo Airlines",
+   "country": "US"
+  },
+  {
+   "iata": "ZG",
+   "icao": "TZP",
+   "name": "ZIPAIR",
+   "country": "JP"
+  },
+  {
+   "iata": "QP",
+   "icao": "AKJ",
+   "name": "Akasa Air",
+   "country": "IN"
+  },
+  {
+   "iata": "6E",
+   "icao": "IGO",
+   "name": "IndiGo",
+   "country": "IN"
+  },
+  {
+   "iata": "VJ",
+   "icao": "VJC",
+   "name": "Vietjet Air",
+   "country": "VN"
+  },
+  {
+   "iata": "TR",
+   "icao": "TGW",
+   "name": "Scoot",
+   "country": "SG"
+  },
+  {
+   "iata": "ID",
+   "icao": "BTK",
+   "name": "Batik Air",
+   "country": "ID"
+  },
+  {
+   "iata": "OD",
+   "icao": "MXD",
+   "name": "Batik Air Malaysia",
+   "country": "MY"
+  },
+  {
+   "iata": "SL",
+   "icao": "TLM",
+   "name": "Thai Lion Air",
+   "country": "TH"
+  },
+  {
+   "iata": "QG",
+   "icao": "CTV",
+   "name": "Citilink",
+   "country": "ID"
+  },
+  {
+   "iata": "XY",
+   "icao": "KNE",
+   "name": "Flynas",
+   "country": "SA"
+  },
+  {
+   "iata": "FZ",
+   "icao": "FDB",
+   "name": "flydubai",
+   "country": "AE"
+  },
+  {
+   "iata": "SV",
+   "icao": "SVA",
+   "name": "Saudia",
+   "country": "SA"
+  },
+  {
+   "iata": "LA",
+   "icao": "LAN",
+   "name": "LATAM Airlines",
+   "country": "CL"
+  },
+  {
+   "iata": "AD",
+   "icao": "AZU",
+   "name": "Azul",
+   "country": "BR"
+  },
+  {
+   "iata": "Y4",
+   "icao": "VOI",
+   "name": "Volaris",
+   "country": "MX"
+  },
+  {
+   "iata": "PC",
+   "icao": "PGT",
+   "name": "Pegasus Airlines",
+   "country": "TR"
+  },
+  {
+   "iata": "XQ",
+   "icao": "SXS",
+   "name": "SunExpress",
+   "country": "TR"
+  },
+  {
+   "iata": "EW",
+   "icao": "EWG",
+   "name": "Eurowings",
+   "country": "DE"
+  },
+  {
+   "iata": "DE",
+   "icao": "CFG",
+   "name": "Condor",
+   "country": "DE"
+  },
+  {
+   "iata": "V7",
+   "icao": "VOE",
+   "name": "Volotea",
+   "country": "ES"
+  },
+  {
+   "iata": "XC",
+   "icao": "CAI",
+   "name": "Corendon Airlines",
+   "country": "TR"
+  },
+  {
+   "iata": "HC",
+   "icao": "SZN",
+   "name": "Air Senegal",
+   "country": "SN"
+  },
+  {
+   "iata": "WB",
+   "icao": "RWD",
+   "name": "RwandAir",
+   "country": "RW"
+  },
+  {
+   "iata": "5Z",
+   "icao": "KEM",
+   "name": "CemAir",
+   "country": "ZA"
+  },
+  {
+   "iata": "GE",
+   "icao": "GBB",
+   "name": "LIFT",
+   "country": "ZA"
+  },
+  {
+   "iata": "LS",
+   "icao": "EXS",
+   "name": "Jet2",
+   "country": "GB"
+  },
+  {
+   "iata": "FJ",
+   "icao": "FJI",
+   "name": "Fiji Airways",
+   "country": "FJ"
+  },
+  {
+   "iata": "UO",
+   "icao": "HKE",
+   "name": "Hong Kong Express",
+   "country": "HK"
+  },
+  {
+   "iata": "MM",
+   "icao": "APJ",
+   "name": "Peach Aviation",
+   "country": "JP"
+  },
+  {
+   "iata": "TW",
+   "icao": "TWB",
+   "name": "T'way Air",
+   "country": "KR"
+  },
+  {
+   "iata": "DD",
+   "icao": "NOK",
+   "name": "Nok Air",
+   "country": "TH"
+  },
+  {
+   "iata": "B0",
+   "icao": "DJT",
+   "name": "La Compagnie",
+   "country": "FR"
+  },
+  {
+   "iata": "GQ",
+   "icao": "SEH",
+   "name": "Sky Express",
+   "country": "GR"
+  },
+  {
+   "iata": "BT",
+   "icao": "BTI",
+   "name": "airBaltic",
+   "country": "LV"
+  },
+  {
+   "iata": "NT",
+   "icao": "IBB",
+   "name": "Binter Canarias",
+   "country": "ES"
+  },
+  {
+   "iata": "G9",
+   "icao": "ABY",
+   "name": "Air Arabia",
+   "country": "AE"
+  },
+  {
+   "iata": "LO",
+   "icao": "LOT",
+   "name": "LOT Polish Airlines",
+   "country": "PL"
+  },
+  {
+   "iata": "SM",
+   "icao": "MSC",
+   "name": "Air Cairo",
+   "country": "EG"
+  },
+  {
+   "iata": "IN",
+   "icao": "LKN",
+   "name": "Nam Air",
+   "country": "ID"
+  },
+  {
+   "iata": "8L",
+   "icao": "LKE",
+   "name": "Lucky Air",
+   "country": "CN"
+  },
+  {
+   "iata": "9C",
+   "icao": "CQH",
+   "name": "Spring Airlines",
+   "country": "CN"
+  },
+  {
+   "iata": "G3",
+   "icao": "GLO",
+   "name": "GOL",
+   "country": "BR"
+  },
+  {
+   "iata": "AS",
+   "icao": "ASA",
+   "name": "Alaska Airlines",
+   "country": "US"
+  },
+  {
+   "iata": "AV",
+   "icao": "AVA",
+   "name": "Avianca",
+   "country": "CO"
+  },
+  {
+   "iata": "TG",
+   "icao": "THA",
+   "name": "Thai Airways",
+   "country": "TH"
+  },
+  {
+   "iata": "JT",
+   "icao": "LNI",
+   "name": "Lion Air",
+   "country": "ID"
+  },
+  {
+   "iata": "B3",
+   "icao": "BTN",
+   "name": "Bhutan Airlines",
+   "country": "BT"
+  }
+ ],
+ "removeNames": [
+  "Adria Airways",
+  "Air Berlin",
+  "Air Namibia",
+  "Aires",
+  "Alitalia",
+  "Balkan Bulgarian Airlines",
+  "British Midland Airways",
+  "Continental Airlines",
+  "Czech Airlines",
+  "Djibouti Airlines",
+  "Dragonair",
+  "Epic Holiday",
+  "Flybe",
+  "Formosa Airlines",
+  "Germanwings",
+  "Jet Airways",
+  "Kingfisher Airlines",
+  "Malev",
+  "Monarch Airlines",
+  "Northwest Airlines",
+  "Spanair",
+  "Thomas Cook Airlines",
+  "TrasBrasil",
+  "US Airways",
+  "Unknown",
+  "Virgin America",
+  "WOW air"
+ ],
+ "alliances": {
+  "Star Alliance": [
+   "A3",
+   "AC",
+   "CA",
+   "AI",
+   "NZ",
+   "NH",
+   "OZ",
+   "OS",
+   "AV",
+   "SN",
+   "CM",
+   "OU",
+   "MS",
+   "ET",
+   "BR",
+   "LO",
+   "LH",
+   "CL",
+   "ZH",
+   "SQ",
+   "SA",
+   "LX",
+   "TP",
+   "TG",
+   "TK",
+   "UA",
+   "AZ"
+  ],
+  "SkyTeam": [
+   "AR",
+   "AM",
+   "UX",
+   "AF",
+   "CI",
+   "MU",
+   "DL",
+   "GA",
+   "KQ",
+   "KL",
+   "KE",
+   "ME",
+   "SV",
+   "SK",
+   "RO",
+   "VN",
+   "VS",
+   "MF"
+  ],
+  "oneworld": [
+   "AS",
+   "AA",
+   "BA",
+   "CX",
+   "FJ",
+   "AY",
+   "IB",
+   "JL",
+   "MH",
+   "QF",
+   "QR",
+   "AT",
+   "RJ",
+   "UL",
+   "WY"
+  ]
+ },
+ "required": [
+  "SN",
+  "TB",
+  "FR",
+  "U2",
+  "HV",
+  "TO",
+  "VY",
+  "W6",
+  "KL",
+  "AF",
+  "LH",
+  "LX",
+  "OS",
+  "EK",
+  "QR",
+  "TK",
+  "ET",
+  "4Z",
+  "FA",
+  "MS"
+ ]
+}

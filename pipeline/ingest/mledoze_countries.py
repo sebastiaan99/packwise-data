@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from ..core import CURATED, Context
+from ..base import Built, Current
 
 SOURCE_ID = "mledoze-countries"
 URL = "https://raw.githubusercontent.com/mledoze/countries/master/countries.json"
@@ -85,3 +86,80 @@ def parse(raw: Path, **_) -> list[dict]:
             # The usual count of 195: members of the United Nations, Vatican City and Palestine. The rest are territories.
             "isCountry": bool(c["independent"]) or c["cca2"] == "PS", "lat": c["latlng"][0], "lon": c["latlng"][1], **extra[c["cca2"]]})
     return countries
+
+
+# Wikidata (CC0) as a second opinion. Where it agrees with PackWise's table, the value counts as checked.
+# Properties: P297 ISO 3166-1 alpha-2, P2853 electrical plug type, P2884 mains voltage, P1622 driving side.
+FACTS_QUERY = """
+SELECT ?iso ?plugLabel ?volt ?sideLabel WHERE {
+  ?country wdt:P297 ?iso .
+  OPTIONAL { ?country wdt:P2853 ?plug }
+  OPTIONAL { ?country wdt:P2884 ?volt }
+  OPTIONAL { ?country wdt:P1622 ?side }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}"""
+# Wikidata names plugs by standard. Some standards cover two letters (BS 546 is D for 5 A and M for 15 A).
+PLUG_NAMES = [(r"NEMA 1-15|\bType A\b", "A"), (r"NEMA 5-15|\bType B\b", "B"), (r"Europlug|CEE 7/16|\bType C\b", "C"),
+              (r"BS 546", "DM"), (r"\bType D\b", "D"), (r"CEE 7/5|\bType E\b", "E"), (r"Schuko|CEE 7/4|\bType F\b", "F"),
+              (r"BS 1363|\bType G\b", "G"), (r"SI 32|\bType H\b", "H"), (r"AS/NZS 3112|\bType I\b", "I"), (r"SEV 1011|\bType J\b", "J"),
+              (r"107-2-D1|\bType K\b", "K"), (r"CEI 23-50|\bType L\b", "L"), (r"\bType M\b", "M"), (r"IEC 60906-1|NBR 14136|\bType N\b", "N"),
+              (r"TIS 166|\bType O\b", "O")]
+
+
+def plug_letters(label: str) -> set[str]:
+    import re
+    return {letter for pattern, letters in PLUG_NAMES if re.search(pattern, label) for letter in letters}
+
+
+def wikidata_facts(rows: list[dict]) -> dict[str, dict]:
+    facts: dict[str, dict] = {}
+    for row in rows:
+        entry = facts.setdefault(row["iso"], {"plugs": {}, "volts": set(), "sides": set()})
+        if row.get("plugLabel") and (letters := plug_letters(row["plugLabel"])):
+            entry["plugs"][row["plugLabel"]] = letters
+        if row.get("volt"):
+            entry["volts"].add(round(float(row["volt"])))
+        if row.get("sideLabel") in ("left", "right"):
+            entry["sides"].add(row["sideLabel"])
+    return facts
+
+
+def confirm(countries: list[dict], facts: dict[str, dict]) -> tuple[list[dict], list[str]]:
+    """Marks values Wikidata agrees with as verified. Never changes a value and never un-verifies: differences are reported."""
+    notes = []
+    for country in countries:
+        fact = facts.get(country["iso2"])
+        if not fact:
+            continue
+        side = country["drivingSide"]
+        if fact["sides"]:
+            if fact["sides"] == {side["value"]}:
+                side["verified"] = True
+            else:
+                notes.append(f"{country['iso2']} driving side: PackWise {side['value']}, Wikidata {'/'.join(sorted(fact['sides']))}")
+        volt = country["voltage"]
+        if fact["volts"]:
+            if any(abs(v - volt["value"]) <= 10 for v in fact["volts"]):
+                volt["verified"] = True
+            else:
+                notes.append(f"{country['iso2']} voltage: PackWise {volt['value']}, Wikidata {sorted(fact['volts'])}")
+        plugs = set(country["plugTypes"]["value"])
+        options = list(fact["plugs"].values())
+        if options:
+            agrees = all(option & plugs for option in options) and all(any(letter in option for option in options) for letter in plugs)
+            if agrees:
+                country["plugTypes"]["verified"] = True
+            elif not country["plugTypes"]["verified"]:
+                notes.append(f"{country['iso2']} plugs: PackWise {''.join(sorted(plugs))}, Wikidata {', '.join(sorted(fact['plugs']))}")
+    return countries, notes
+
+
+def build(ctx: Context, current: Current, previous) -> Built:
+    records = parse(fetch(ctx))
+    today = ctx.today.isoformat()
+    try:
+        records, notes = confirm(records, wikidata_facts(ctx.sparql(FACTS_QUERY)))
+        dates = {SOURCE_ID: today, "wikidata": today}
+    except Exception as error:  # Wikidata is a second opinion; without it the table is still published
+        notes, dates = [f"Wikidata not checked: {error}"], {SOURCE_ID: today}
+    return Built(records, {"sourceDates": dates, "notes": notes})

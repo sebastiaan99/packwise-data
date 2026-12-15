@@ -1,0 +1,114 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sebastiaan99.github.io/packwise-data/schemas/routes.schema.json",
+ "title": "PackWise routes",
+ "type": "object",
+ "required": [
+  "dataset",
+  "schemaVersion",
+  "version",
+  "builtAt",
+  "sources",
+  "license",
+  "records"
+ ],
+ "properties": {
+  "dataset": {
+   "const": "routes"
+  },
+  "schemaVersion": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "builtAt": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1
+  },
+  "license": {
+   "type": "string"
+  },
+  "sourceDates": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "records": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "origin",
+     "destination",
+     "airlineName",
+     "seasonal",
+     "charter"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "origin": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3}$"
+     },
+     "destination": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{3}$"
+     },
+     "airline": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[A-Z0-9]{2}$"
+     },
+     "airlineName": {
+      "type": "string"
+     },
+     "seasonal": {
+      "type": "boolean"
+     },
+     "charter": {
+      "type": "boolean"
+     },
+     "startsOn": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "endsOn": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "confirmedBy": {
+      "type": [
+       "object",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false
+}
