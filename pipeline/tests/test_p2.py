@@ -289,3 +289,28 @@ def test_dutch_charging_medians_include_vat():
             "value": {"0": 0.3712, "1": 0.2101}}
     assert ev_charging.household(data) == ({"BE": 0.3712, "GR": 0.2101}, "2026-S1")
     assert gzip.decompress(gzip.compress(b"[]")) == b"[]"
+
+
+# Airport cities
+
+def test_airports_are_named_after_the_city_they_serve():
+    from pipeline.ingest import ourairports
+    served = ourairports.served_places([
+        {"iata": "BRU", "placeLabel": "Brussels", "pop": "195546", "coord": "Point(4.3517 50.8467)"},
+        {"iata": "BRU", "placeLabel": "Brussels-Capital Region", "pop": "1255795", "coord": "Point(4.3525 50.8467)"},
+        {"iata": "BGY", "placeLabel": "Bergamo", "pop": "121108", "coord": "Point(9.67 45.695)"},
+        {"iata": "BGY", "placeLabel": "Milan", "pop": "1371498", "coord": "Point(9.19 45.4669)"},
+        {"iata": "CRL", "placeLabel": "Q81046", "pop": "204322", "coord": "Point(4.4442 50.4167)"},
+        {"iata": "XXX", "placeLabel": "Faraway", "pop": "9000000", "coord": "Point(100 10)"}])
+    assert [p["name"] for p in served["BRU"]] == ["Brussels"] and "CRL" not in served
+    city = ourairports.city
+    assert city("BRU", "Zaventem", {}, served["BRU"], (50.90, 4.48)) == "Brussels"
+    assert city("BGY", "Orio al Serio (Bergamo)", {}, served["BGY"], (45.67, 9.70)) == "Milan"
+    assert city("BGY", "Bergamo", {}, served["BGY"], (45.67, 9.70)) == "Bergamo"
+    assert city("BGY", "Orio al Serio", {"BGY": "Bergamo"}, served["BGY"], (45.67, 9.70)) == "Bergamo"
+    assert city("XXX", "Smalltown", {}, served["XXX"], (0, 0)) == "Smalltown"
+    assert city("CRL", "Charleroi, Gosselies", {}, None, (50.46, 4.45)) == "Charleroi"
+    assert city("KEF", "Reykjavík", {}, [{"name": "Keflavík", "population": 15000, "point": None}], (63.98, -22.6), 118000) == "Reykjavík"
+    assert city("KBP", "Boryspil", {}, [{"name": "Kyiv", "population": 2900000, "point": None}], (50.34, 30.89), 60000) == "Kyiv"
+    sizes = ourairports.town_sizes([{"name": "Reykjavík", "asciiname": "Reykjavik", "alternatenames": "Reikiavik,Rejkjavik", "country": "IS", "population": "118918"}])
+    assert sizes[("IS", "reykjavik")] == 118918
