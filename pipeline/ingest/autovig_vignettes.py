@@ -19,9 +19,13 @@ def parse(country: dict, rates: dict[str, float]) -> list[dict]:
     for price in country.get("pricing") or []:
         currency = price["currency"].upper()
         rate = 1.0 if currency == "EUR" else rates.get(currency)
+        base = "/".join(filter(None, [code, price["vehicleClass"], price["duration"], price.get("emissionClass"), price.get("validFrom") or ""]))
+        identifier, n = base, 2
+        while any(r["id"] == identifier for r in records):  # another variant the source distinguishes in a field we don't keep
+            identifier, n = f"{base}#{n}", n + 1
         records.append({
-            "id": f"{code}/{price['vehicleClass']}/{price['duration']}/{price.get('validFrom') or ''}",
-            "country": code, "duration": price["duration"], "vehicleClass": price["vehicleClass"],
+            "id": identifier, "country": code, "duration": price["duration"], "vehicleClass": price["vehicleClass"],
+            "emissionClass": price.get("emissionClass"),
             "amount": price["amount"], "currency": currency, "amountEUR": round(price["amount"] / rate, 2) if rate else None,
             "validFrom": price.get("validFrom"), "validTo": price.get("validTo"),
             "operator": (country.get("operator") or {}).get("name"), "buyUrl": country.get("officialBuyUrl"),

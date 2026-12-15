@@ -110,6 +110,11 @@ def test_vignettes_in_euros():
                             "validTo": None, "sourceUrl": "https://www.bazg.admin.ch", "verifiedAt": "2026-10-20"}]}
     records = autovig_vignettes.parse(country, {"CHF": 0.9321})
     assert records[0]["amountEUR"] == 42.91 and records[0]["id"] == "CH/car_up_to_3_5t/1_year/2026-01-01"
+    czech = {"countryCode": "cz", "pricing": [{"duration": "1_day", "vehicleClass": "car_up_to_3_5t", "emissionClass": e, "amount": a, "currency": "CZK",
+                                               "validFrom": "2026-01-01"} for e, a in (("standard_fuel", 230), ("natural_gas_or_biomethane", 110), ("standard_fuel", 230))]}
+    ids = [r["id"] for r in autovig_vignettes.parse(czech, {"CZK": 24.3})]
+    assert ids == ["CZ/car_up_to_3_5t/1_day/standard_fuel/2026-01-01", "CZ/car_up_to_3_5t/1_day/natural_gas_or_biomethane/2026-01-01",
+                   "CZ/car_up_to_3_5t/1_day/standard_fuel/2026-01-01#2"]
     assert check("tolls", records) == []
 
 

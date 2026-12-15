@@ -124,6 +124,12 @@
        "null"
       ],
       "format": "date"
+     },
+     "emissionClass": {
+      "type": [
+       "string",
+       "null"
+      ]
      }
     },
     "additionalProperties": false

@@ -18,7 +18,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["pipeline/**", "schemas/**", "data/curated/**", "sources.yaml", "pyproject.toml", "uv.lock", ".github/workflows/publish.yml"]
+    paths: ["pipeline/**", "schemas/**", "data/curated/**", "state/decisions.json", "sources.yaml", "pyproject.toml", "uv.lock", ".github/workflows/publish.yml"]
 
 concurrency:
   group: data-pipeline
