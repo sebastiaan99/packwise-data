@@ -117,6 +117,9 @@ def test_vignettes_in_euros():
     assert ids == ["CZ/car_up_to_3_5t/1_day/standard_fuel/2026-01-01", "CZ/car_up_to_3_5t/1_day/natural_gas_or_biomethane/2026-01-01",
                    "CZ/car_up_to_3_5t/1_day/standard_fuel/2026-01-01#2"]
     assert check("tolls", records) == []
+    free = {"countryCode": "at", "pricing": [{"duration": "annual", "vehicleClass": "trailer", "amount": 0, "currency": "EUR", "validFrom": "2025-12-01"}]}
+    assert check("tolls", records + autovig_vignettes.parse(free, {})) == []  # trailers ride free in Austria
+    assert check("tolls", [dict(records[0], amountEUR=0.4)]) != []
 
 
 def test_active_night_trains():
@@ -215,8 +218,11 @@ def test_sea_temperature_only_for_coastal_places():
     hourly = {"time": ["2022-01-01T00:00", "2022-01-01T01:00", "2022-07-01T00:00"], "sea_surface_temperature": [14.0, 15.0, 24.0]}
     assert sea.monthly(hourly)[:7] == [14.5, None, None, None, None, None, 24.0]
 
+    asked = []
+
     class Fake(Context):
         def json(self, url):
+            asked.append(url)
             near = "latitude=-33.9" in url
             return {"latitude": -33.95 if near else 10.0, "longitude": 18.4 if near else 10.0, "hourly": hourly}
     places = [{"id": 1, "name": "Cape Town", "country": "ZA", "lat": -33.92, "lon": 18.42, "population": 3_400_000, "isCapital": False},
@@ -226,6 +232,8 @@ def test_sea_temperature_only_for_coastal_places():
     assert by_name["Cape Town"]["coastal"] and by_name["Cape Town"]["monthlySeaC"][0] == 14.5
     assert not by_name["Johannesburg"]["coastal"] and by_name["Johannesburg"]["monthlySeaC"] is None
     assert check("sea", built.records) == []
+    long_questions = [u for u in asked if "start_date=2022-01-01" in u]
+    assert len(asked) == 3 and len(long_questions) == 1 and "latitude=-33.9" in long_questions[0]  # inland: only the one-day question
 
 
 # Routes

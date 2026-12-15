@@ -103,7 +103,8 @@ def fuel(records, previous):
 
 
 def tolls(records, previous):
-    return between(records, ["amountEUR"], VIGNETTE_EUR, "€")
+    # 0 is a real price: some vehicles ride free (trailers in Austria, motorcycles in Bulgaria).
+    return between([r for r in records if r.get("amountEUR") != 0], ["amountEUR"], VIGNETTE_EUR, "€")
 
 
 def price_levels(records, previous):
