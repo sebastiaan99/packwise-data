@@ -35,6 +35,11 @@ def download(url: str, attempts: int = 4) -> bytes:
             with urllib.request.urlopen(request, timeout=90) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
+            if error.code == 429:
+                # Open-Meteo says which limit: waiting helps for the minute limit, not for the hour or the day.
+                error.limit = error.read()[:300].decode("utf-8", "replace")
+                if "Hourly" in error.limit or "Daily" in error.limit:
+                    raise
             if error.code < 500 and error.code != 429 or attempt == attempts - 1:
                 raise
         except (urllib.error.URLError, TimeoutError):

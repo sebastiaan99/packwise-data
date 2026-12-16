@@ -62,6 +62,11 @@ def months(daily: dict, latitude: float) -> list[dict]:
     return result
 
 
+def limit_text(error) -> str:
+    text = getattr(error, "limit", "") or ""
+    return next((w + " limit" for w in ("Minutely", "Hourly", "Daily") if w in text), "too many requests")
+
+
 def incomplete(previous: list[dict] | None, current: Current) -> bool:
     first, last = baseline(date.today())
     done = {r["id"] for r in previous or [] if r["baselineYears"] == f"{first}-{last}"}
@@ -86,7 +91,7 @@ def build(ctx: Context, current: Current, previous: list[dict] | None) -> Built:
             answer = ctx.json(f"{API}?{query}")
         except urllib.error.HTTPError as error:
             if error.code == 429:
-                notes.append("Open-Meteo's daily limit reached; the rest follows in the next runs.")
+                notes.append(f"Open-Meteo's limit reached ({limit_text(error)}); the rest follows in the next runs.")
                 break
             raise
         kept[destination["id"]] = {"id": destination["id"], "name": destination["name"], "country": destination["country"],

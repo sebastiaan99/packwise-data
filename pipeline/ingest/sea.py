@@ -59,6 +59,11 @@ def ask(ctx: Context, destination: dict, start: str, end: str) -> dict | None:
         raise
 
 
+def limit_text(error) -> str:
+    text = getattr(error, "limit", "") or ""
+    return next((w + " limit" for w in ("Minutely", "Hourly", "Daily") if w in text), "too many requests")
+
+
 def incomplete(previous: list[dict] | None, current: Current) -> bool:
     done = {r["id"] for r in previous or [] if current_enough(r, date.today())}
     return any(d["id"] not in done for d in current.get("destinations") or [])
@@ -89,7 +94,7 @@ def build(ctx: Context, current: Current, previous: list[dict] | None) -> Built:
         except urllib.error.HTTPError as error:
             if error.code != 429:
                 raise
-            notes.append("Open-Meteo's limit reached; the rest follows in the next runs.")
+            notes.append(f"Open-Meteo's limit reached ({limit_text(error)}); the rest follows in the next runs.")
             break
         temperatures = monthly(answer["hourly"]) if answer and "hourly" in answer else [None] * 12
         coastal = distance is not None and distance <= COASTAL_KM and any(t is not None for t in temperatures)

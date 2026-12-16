@@ -337,3 +337,26 @@ def test_airports_are_named_after_the_city_they_serve():
     assert city("KBP", "Boryspil", {}, [{"name": "Kyiv", "population": 2900000, "point": None}], (50.34, 30.89), 60000) == "Kyiv"
     sizes = ourairports.town_sizes([{"name": "Reykjavík", "asciiname": "Reykjavik", "alternatenames": "Reikiavik,Rejkjavik", "country": "IS", "population": "118918"}])
     assert sizes[("IS", "reykjavik")] == 118918
+
+
+def test_open_meteo_hourly_limit_stops_at_once():
+    import io
+    import urllib.error
+    from pipeline import core
+
+    calls = []
+
+    def refuse(request, timeout):
+        calls.append(request.full_url)
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {},
+                                     io.BytesIO(b'{"error":true,"reason":"Hourly API request limit exceeded. Please try again in the next hour."}'))
+    original = core.urllib.request.urlopen
+    core.urllib.request.urlopen = refuse
+    try:
+        try:
+            core.download("https://marine-api.open-meteo.com/v1/marine?x")
+        except urllib.error.HTTPError as error:
+            assert error.code == 429 and sea.limit_text(error) == "Hourly limit"
+    finally:
+        core.urllib.request.urlopen = original
+    assert len(calls) == 1  # no waiting and retrying for an hour's limit
