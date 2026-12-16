@@ -41,6 +41,15 @@ sources:
     cadence: quarterly
     notes: Cities > 15,000 inhabitants or capitals, with IANA time zone. Base candidates for the destination list.
 
+  - id: geonames-cities1000
+    dataset: airports (city names)
+    url: https://download.geonames.org/export/dump/cities1000.zip
+    license: CC-BY-4.0
+    trust: 2
+    method: script
+    cadence: weekly
+    notes: Every town of 1,000+ inhabitants. A place Wikidata says an airport serves only replaces the source's town when GeoNames knows it as a town.
+
   - id: mledoze-countries
     dataset: countries
     url: https://github.com/mledoze/countries

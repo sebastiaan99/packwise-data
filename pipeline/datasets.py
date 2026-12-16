@@ -28,7 +28,7 @@ def registry() -> dict[str, Dataset]:
     return {d.name: d for d in [
         Dataset("fx", "currency", "ECB reference rates (via Frankfurter, MIT)", ("frankfurter-ecb",), "daily", single(frankfurter_ecb)),
         Dataset("countries", "iso2", "ODbL-1.0", ("mledoze-countries", "wikidata"), "monthly", mledoze_countries.build),
-        Dataset("airports", "iata", "Public Domain; city names CC0 (Wikidata) and CC BY 4.0 (GeoNames)", ("ourairports", "wikidata", "geonames-cities15000"), "weekly", ourairports.build),
+        Dataset("airports", "iata", "Public Domain; city names CC0 (Wikidata) and CC BY 4.0 (GeoNames)", ("ourairports", "wikidata", "geonames-cities1000"), "weekly", ourairports.build),
         Dataset("stations", "id", "ODbL-1.0", ("trainline-stations",), "weekly",
                 single(trainline_stations, lambda current: {"capitals": {c["iso2"]: c["capital"] for c in current.get("countries") or []}}), needs=("countries",)),
         Dataset("visa_BE", "country", "MIT", ("passport-index",), "monthly", single(passport_index)),

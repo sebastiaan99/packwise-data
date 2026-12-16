@@ -44,6 +44,8 @@ SELECT ?iata ?placeLabel ?pop ?coord WHERE {
 NOT_A_CITY = re.compile(r"\b(region|province|county|state|prefecture|governorate|department|oblast|district|municipality|metropolitan|"
                         r"area|island|islands|territory|canton|voivodeship|emirate)\b|^Q\d+$", re.I)
 SERVED_KM = 100
+# Every town of 1,000 people or more: small places (Bourke, Maupiti) count, regions don't.
+TOWNS = "https://download.geonames.org/export/dump/cities1000.zip"
 # Keep the source's town unless the place it serves is this many times bigger (Boryspil → Kyiv, but Keflavík stays Reykjavík).
 BIGGER = 3
 
@@ -92,12 +94,12 @@ def city(iata: str, municipality: str, cities: dict[str, str], served: list[dict
     """The city travelers know: no "(suburb)" or ", region" behind it, and the city served where the runway is in a village.
 
     Wikidata's "place served" is sometimes a region ("Central Luzon", "Connacht") or nonsense, so a served place only
-    counts when GeoNames knows a town by that name in the airport's country (`towns`)."""
+    replaces the source's town when GeoNames knows a town by that name in the airport's country (`towns`)."""
     short = re.split(r"\s*[(,/]", municipality or "")[0].strip()
     if iata in cities:
         return cities[iata]
     near = [p for p in served or [] if (not at or not p["point"] or km(at[0], at[1], *p["point"]) <= SERVED_KM)
-            and (towns is None or (country, plain(p["name"])) in towns)]
+            and (towns is None or not short or (country, plain(p["name"])) in towns)]
     if short and any(plain(p["name"]) == plain(short) or plain(short) in plain(p["name"]) for p in near):
         return short
     if near:
@@ -137,9 +139,9 @@ def build(ctx: Context, current: Current, previous) -> Built:
     raw = fetch(ctx)
     today = ctx.today.isoformat()
     try:
-        from .destinations import URL as GEONAMES, rows as geonames_rows
-        served, sizes = served_places(ctx.sparql(SERVED_QUERY)), town_sizes(geonames_rows(ctx.fetch(GEONAMES)))
-        dates, notes = {SOURCE_ID: today, "wikidata": today, "geonames-cities15000": today}, []
+        from .destinations import rows as geonames_rows
+        served, sizes = served_places(ctx.sparql(SERVED_QUERY)), town_sizes(geonames_rows(ctx.fetch(TOWNS)))
+        dates, notes = {SOURCE_ID: today, "wikidata": today, "geonames-cities1000": today}, []
     except Exception as error:  # without Wikidata the towns of the source are used
         served, sizes, dates, notes = {}, {}, {SOURCE_ID: today}, [f"Wikidata not used for city names: {error}"]
     records = parse(raw, served=served, sizes=sizes)

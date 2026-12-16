@@ -7,6 +7,7 @@ Derived datasets are published under the most restrictive licence of their input
 - **ourairports** (airports): https://github.com/davidmegginson/ourairports-data · licence: Public Domain
 - **trainline-stations** (stations): https://github.com/trainline-eu/stations · licence: ODbL-1.0
 - **geonames-cities15000** (destinations (base list), timezones): https://download.geonames.org/export/dump/cities15000.zip · licence: CC-BY-4.0
+- **geonames-cities1000** (airports (city names)): https://download.geonames.org/export/dump/cities1000.zip · licence: CC-BY-4.0
 - **mledoze-countries** (countries): https://github.com/mledoze/countries · licence: ODbL-1.0
 - **wikidata** (countries (enrichment), airlines, destinations (enrichment)): https://query.wikidata.org/sparql · licence: CC0-1.0
 - **passport-index** (visa): https://github.com/imorte/passport-index-data · licence: MIT

@@ -27,7 +27,7 @@ UNESCO_KM = 25
 
 def rows(data: bytes) -> list[dict]:
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        text = archive.read("cities15000.txt").decode("utf-8")
+        text = archive.read(next(n for n in archive.namelist() if n.endswith(".txt"))).decode("utf-8")
     return [dict(zip(COLUMNS, line)) for line in csv.reader(io.StringIO(text), delimiter="\t", quoting=csv.QUOTE_NONE)]
 
 
