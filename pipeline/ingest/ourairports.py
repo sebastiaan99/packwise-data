@@ -88,12 +88,16 @@ def town_sizes(rows: list[dict]) -> dict[tuple[str, str], int]:
 
 
 def city(iata: str, municipality: str, cities: dict[str, str], served: list[dict] | None = None, at: tuple[float, float] | None = None,
-         town_size: int | None = None) -> str:
-    """The city travelers know: no "(suburb)" or ", region" behind it, and the city served where the runway is in a village."""
+         town_size: int | None = None, country: str | None = None, towns: dict[tuple[str, str], int] | None = None) -> str:
+    """The city travelers know: no "(suburb)" or ", region" behind it, and the city served where the runway is in a village.
+
+    Wikidata's "place served" is sometimes a region ("Central Luzon", "Connacht") or nonsense, so a served place only
+    counts when GeoNames knows a town by that name in the airport's country (`towns`)."""
     short = re.split(r"\s*[(,/]", municipality or "")[0].strip()
     if iata in cities:
         return cities[iata]
-    near = [p for p in served or [] if not at or not p["point"] or km(at[0], at[1], *p["point"]) <= SERVED_KM]
+    near = [p for p in served or [] if (not at or not p["point"] or km(at[0], at[1], *p["point"]) <= SERVED_KM)
+            and (towns is None or (country, plain(p["name"])) in towns)]
     if short and any(plain(p["name"]) == plain(short) or plain(short) in plain(p["name"]) for p in near):
         return short
     if near:
@@ -118,7 +122,8 @@ def parse(raw: Path, served: dict[str, list[dict]] | None = None, sizes: dict[tu
             airports.append({
                 "iata": row["iata_code"], "icao": row.get("icao_code") or row.get("gps_code") or None,
                 "name": row["name"], "municipality": city(row["iata_code"], row["municipality"], cities, (served or {}).get(row["iata_code"]), (lat, lon),
-                                     (sizes or {}).get((row["iso_country"], plain(re.split(r"\s*[(,/]", row["municipality"] or "")[0])))),
+                                     (sizes or {}).get((row["iso_country"], plain(re.split(r"\s*[(,/]", row["municipality"] or "")[0]))),
+                                     row["iso_country"], sizes or None),
                 "country": row["iso_country"], "region": row["iso_region"] or None, "lat": lat, "lon": lon,
                 "size": SIZES[row["type"]], "timeZone": finder.timezone_at(lat=lat, lng=lon)})
     # The same IATA code twice happens for a few closed or renamed airports: keep the bigger one.

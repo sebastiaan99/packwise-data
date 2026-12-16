@@ -335,6 +335,11 @@ def test_airports_are_named_after_the_city_they_serve():
     assert city("CRL", "Charleroi, Gosselies", {}, None, (50.46, 4.45)) == "Charleroi"
     assert city("KEF", "Reykjavík", {}, [{"name": "Keflavík", "population": 15000, "point": None}], (63.98, -22.6), 118000) == "Reykjavík"
     assert city("KBP", "Boryspil", {}, [{"name": "Kyiv", "population": 2900000, "point": None}], (50.34, 30.89), 60000) == "Kyiv"
+    # Wikidata sometimes names a region; only towns GeoNames knows in that country count.
+    towns = {("PH", "angeles"): 300000, ("PH", "mabalacat"): 250000, ("DE", "frankfurt am main"): 750000}
+    assert city("CRK", "Mabalacat", {}, [{"name": "Central Luzon", "population": 12000000, "point": None}], (15.19, 120.56), 250000, "PH", towns) == "Mabalacat"
+    assert city("LUM", "Dehong", {}, [{"name": "statutory interpretation", "population": 0, "point": None}], (24.4, 98.53), None, "CN", towns) == "Dehong"
+    assert city("KBP", "Boryspil", {}, [{"name": "Kyiv", "population": 2900000, "point": None}], (50.34, 30.89), 60000, "UA", {("UA", "kyiv"): 2900000}) == "Kyiv"
     sizes = ourairports.town_sizes([{"name": "Reykjavík", "asciiname": "Reykjavik", "alternatenames": "Reikiavik,Rejkjavik", "country": "IS", "population": "118918"}])
     assert sizes[("IS", "reykjavik")] == 118918
 
