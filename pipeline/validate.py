@@ -18,7 +18,9 @@ MAX_SHRINK = 0.05
 MIN_RECORDS = {"countries": 240, "airports": 3000, "stations": 15000, "visa_BE": 150, "fx": 20, "airlines": 500, "holidays": 2000,
                "priceLevels": 100, "fuel": 25, "tolls": 20, "trainsNight": 30, "destinations": 1000, "routes": 300, "evCharging": 20}
 FUEL_PER_LITRE = (0.5, 3.5)
-VIGNETTE_EUR = (1, 150)
+# A year in Hungary is about 160 € for a car; buses and lorries pay several times that (Moldova: 1,120 € a year).
+VIGNETTE_EUR = {"car": (1, 300), "heavy": (1, 3000)}
+LIGHT_VEHICLES = ("car", "motorcycle", "motorhome", "trailer")
 # Belgium = 100. The spec said 20–250, but real World Bank levels go lower (Egypt is about 18).
 PRICE_LEVEL = (5, 300)
 CHARGING_PER_KWH = (0.05, 1.5)
@@ -104,7 +106,10 @@ def fuel(records, previous):
 
 def tolls(records, previous):
     # 0 is a real price: some vehicles ride free (trailers in Austria, motorcycles in Bulgaria).
-    return between([r for r in records if r.get("amountEUR") != 0], ["amountEUR"], VIGNETTE_EUR, "€")
+    priced = [r for r in records if r.get("amountEUR") != 0]
+    light = [r for r in priced if r["vehicleClass"].startswith(LIGHT_VEHICLES)]
+    heavy = [r for r in priced if not r["vehicleClass"].startswith(LIGHT_VEHICLES)]
+    return (between(light, ["amountEUR"], VIGNETTE_EUR["car"], "€") + between(heavy, ["amountEUR"], VIGNETTE_EUR["heavy"], "€"))[:10]
 
 
 def price_levels(records, previous):
